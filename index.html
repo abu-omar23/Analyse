@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Mitglieder-Analyse</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
@@ -12,7 +12,7 @@
       --bg-grad: radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.16), transparent 40%),
                  radial-gradient(circle at 88% 0%, rgba(99, 102, 241, 0.14), transparent 38%),
                  #080d19;
-      --card: rgba(20, 30, 48, 0.82);
+      --card: rgba(20, 30, 48, 0.84);
       --card-solid: #131d31;
       --card-2: rgba(39, 55, 83, 0.62);
       --text: #f8fafc;
@@ -28,13 +28,14 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg-grad);
       background-attachment: fixed;
       color: var(--text);
       line-height: 1.5;
-      padding: 22px;
+      padding: 20px;
       min-height: 100vh;
     }
 
@@ -42,23 +43,21 @@
 
     header {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      margin-bottom: 18px;
-      padding: 16px 22px;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 14px 20px;
       background: var(--card);
       backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      position: relative;
-      z-index: 20;
     }
 
     header h1 {
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 800;
       letter-spacing: -0.025em;
       background: linear-gradient(90deg, #ffffff, #7dd3fc);
@@ -66,21 +65,21 @@
       -webkit-text-fill-color: transparent;
     }
 
-    .settings-wrap { position: relative; }
-
     button, .btn-label {
       background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 9px 14px;
+      padding: 10px 15px;
       border-radius: 11px;
       font-size: 0.88rem;
       font-weight: 500;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 7px;
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      touch-action: manipulation;
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
     }
 
     button:hover, .btn-label:hover {
@@ -89,7 +88,7 @@
       transform: translateY(-1px);
     }
 
-    button:active, .btn-label:active { transform: scale(0.98); }
+    button:active, .btn-label:active { transform: scale(0.97); }
 
     button.primary, .btn-label.primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
@@ -102,39 +101,40 @@
     button.primary:hover, .btn-label.primary:hover { filter: brightness(1.08); }
 
     button.icon-btn {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       padding: 0;
-      justify-content: center;
+      flex-shrink: 0;
       border-radius: 12px;
     }
 
     button.icon-btn svg {
-      width: 20px;
-      height: 20px;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 21px;
+      height: 21px;
+      transition: transform 0.3s ease;
     }
 
     button.icon-btn[aria-expanded="true"] svg { transform: rotate(90deg); }
 
+    /* Zahnrad-Menü liegt direkt unter <body> -> frei von backdrop-filter */
     .settings-menu {
       position: fixed;
-      right: 22px;
-      top: 86px;
+      top: 0;
+      left: 0;
       width: 230px;
       background: var(--card-solid);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(148, 163, 184, 0.28);
       border-radius: 14px;
       padding: 8px;
-      box-shadow: 0 22px 54px rgba(2, 6, 23, 0.85);
-      z-index: 950;
+      box-shadow: 0 22px 54px rgba(2, 6, 23, 0.88);
+      z-index: 2000;
       display: flex;
       flex-direction: column;
       gap: 4px;
       opacity: 0;
-      transform: translateY(-6px) scale(0.98);
+      transform: translateY(-6px) scale(0.97);
       pointer-events: none;
-      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.16s ease, transform 0.18s ease;
     }
 
     .settings-menu.open {
@@ -149,12 +149,12 @@
       background: transparent;
       border-color: transparent;
       border-radius: 9px;
-      padding: 9px 12px;
+      padding: 11px 12px;
     }
 
     .settings-menu button:hover, .settings-menu .btn-label:hover {
-      background: rgba(56, 189, 248, 0.12);
-      border-color: rgba(56, 189, 248, 0.25);
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.28);
       transform: none;
     }
 
@@ -168,8 +168,8 @@
     button.danger:hover { background: rgba(127, 29, 29, 0.45); color: #fecaca; }
 
     button.mini-btn {
-      padding: 5px 10px;
-      font-size: 0.76rem;
+      padding: 6px 10px;
+      font-size: 0.78rem;
       border-radius: 8px;
       background: rgba(56, 189, 248, 0.14);
       border-color: rgba(56, 189, 248, 0.4);
@@ -186,13 +186,10 @@
       align-items: center;
       gap: 12px;
       margin-bottom: 18px;
-      position: relative;
-      z-index: 5;
     }
 
     .main-nav {
       display: flex;
-      flex-wrap: wrap;
       gap: 6px;
       background: var(--card);
       padding: 5px;
@@ -201,13 +198,14 @@
     }
 
     .nav-btn {
-      padding: 8px 16px;
+      padding: 9px 16px;
       font-size: 0.9rem;
       font-weight: 600;
       border-radius: 9px;
       background: transparent;
       border: 1px solid transparent;
       color: var(--muted);
+      white-space: nowrap;
     }
 
     .nav-btn.active {
@@ -219,6 +217,7 @@
     .upload-bar {
       background: var(--card);
       backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 8px 12px;
@@ -229,19 +228,17 @@
       box-shadow: var(--shadow);
     }
 
-    .upload-bar label { font-size: 0.82rem; color: var(--muted); }
-
     .upload-bar input[type="month"],
     .upload-bar select,
     .filter-input,
     .filter-select,
     .modal input {
-      background: rgba(8, 13, 25, 0.82);
+      background: rgba(8, 13, 25, 0.85);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 7px 11px;
-      font-size: 0.88rem;
+      padding: 9px 11px;
+      font-size: 0.9rem;
       outline: none;
       transition: border-color 0.16s ease;
     }
@@ -256,7 +253,7 @@
       font-size: 0.83rem;
       color: var(--muted);
       font-weight: 500;
-      padding: 0 6px;
+      padding: 0 4px;
     }
     #statusMsg.ok { color: var(--green); }
     #statusMsg.err { color: var(--red); }
@@ -269,19 +266,15 @@
       align-items: stretch;
     }
 
-    @media (max-width: 980px) { .overview-top { grid-template-columns: 1fr; } }
-
     .overview-sub-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(170px, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
     }
 
-    @media (max-width: 780px) { .overview-sub-grid { grid-template-columns: 1fr; } }
-
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 16px;
       margin-bottom: 18px;
     }
@@ -289,12 +282,14 @@
     .card {
       background: var(--card);
       backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px;
       margin-bottom: 18px;
       box-shadow: var(--shadow);
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+      min-width: 0;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
 
     .kpi-grid .card,
@@ -321,7 +316,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 22px 26px;
+      padding: 22px 24px;
     }
 
     .revenue-hero::before {
@@ -333,22 +328,15 @@
     }
 
     .revenue-hero .kpi-value {
-      font-size: 2.65rem;
+      font-size: 2.5rem;
       line-height: 1.08;
       background: linear-gradient(90deg, #ffffff, #7dd3fc);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .kpi-grid .card:hover,
-    .overview-sub-grid .card:hover,
-    .revenue-hero:hover {
-      transform: translateY(-2px);
-      border-color: rgba(56,189,248,0.5);
-    }
-
     .kpi-label {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -356,8 +344,8 @@
       font-weight: 700;
     }
 
-    .kpi-value { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
-    .kpi-sub { font-size: 0.86rem; margin-top: 8px; color: var(--muted); }
+    .kpi-value { font-size: 1.85rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+    .kpi-sub { font-size: 0.85rem; margin-top: 8px; color: var(--muted); }
     .kpi-meta {
       margin-top: 12px;
       padding-top: 10px;
@@ -375,13 +363,19 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
       margin-bottom: 18px;
     }
     .grid-2 .card { margin-bottom: 0; }
 
     h2 { font-size: 1.05rem; margin-bottom: 14px; font-weight: 700; letter-spacing: -0.01em; }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      width: 100%;
+    }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td {
@@ -393,7 +387,7 @@
     th {
       color: var(--muted);
       font-weight: 600;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       white-space: nowrap;
@@ -402,10 +396,14 @@
     tbody tr:hover { background: rgba(56, 189, 248, 0.07); }
     tr:last-child td { border-bottom: none; }
     .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .table-wrap { overflow-x: auto; }
 
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    .tab-btn { padding: 7px 14px; font-size: 0.85rem; border-radius: 9px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .tab-btn { padding: 8px 14px; font-size: 0.84rem; border-radius: 9px; white-space: nowrap; }
     .tab-btn.active {
       background: var(--accent);
       color: #080d19;
@@ -414,7 +412,7 @@
     }
 
     .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
-    .filter-input { flex: 1; min-width: 220px; }
+    .filter-input { flex: 1; min-width: 200px; }
 
     .empty-state { text-align: center; padding: 52px 20px; color: var(--muted); }
 
@@ -431,37 +429,37 @@
     .badge-info { background: rgba(56,189,248,0.18); color: var(--accent); }
     .badge-honor { background: rgba(168,85,247,0.18); color: #c084fc; }
 
-    .page { display: none; animation: fadeSlide 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+    .page { display: none; animation: fadeSlide 0.22s ease; }
     .page.active { display: block; }
 
     @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    canvas { max-height: 280px; }
+    canvas { max-height: 280px; width: 100% !important; }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.74);
+      background: rgba(2, 6, 23, 0.76);
       backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 1000;
-      padding: 20px;
+      z-index: 3000;
+      padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
       background: var(--card-solid);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 24px;
+      padding: 22px;
       width: 100%;
-      max-width: 480px;
+      max-width: 460px;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
-      animation: fadeSlide 0.2s ease;
     }
     .modal h2 { margin-bottom: 14px; }
     .form-group { margin-bottom: 12px; }
@@ -469,30 +467,54 @@
     .form-group input { width: 100%; }
     .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 18px; }
     .gh-status { font-size: 0.83rem; margin-top: 10px; min-height: 1.2em; }
+
+    /* Tablet */
+    @media (max-width: 1024px) {
+      .overview-top { grid-template-columns: 1fr; }
+      .revenue-hero { order: -1; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Handy */
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      header { padding: 12px 14px; border-radius: 14px; margin-bottom: 12px; }
+      header h1 { font-size: 1.22rem; }
+      .toolbar { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 14px; }
+      .main-nav { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+      .nav-btn { padding: 10px 6px; font-size: 0.82rem; }
+      .upload-bar { width: 100%; padding: 10px; gap: 8px; }
+      .upload-bar input[type="month"],
+      .upload-bar select,
+      .upload-bar .btn-label { flex: 1 1 calc(50% - 4px); min-width: 0; font-size: 0.84rem; }
+      #statusMsg { flex: 1 1 100%; padding: 2px 2px 0; }
+      .overview-sub-grid { grid-template-columns: 1fr; gap: 10px; }
+      .kpi-grid { grid-template-columns: 1fr; gap: 10px; }
+      .card { padding: 15px; border-radius: 14px; margin-bottom: 14px; }
+      .revenue-hero { padding: 18px 16px; }
+      .revenue-hero .kpi-value { font-size: 2.05rem; }
+      .kpi-value { font-size: 1.55rem; }
+      .tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+      .filter-bar { flex-direction: column; align-items: stretch; }
+      .filter-input, .filter-select { width: 100%; min-width: 0; }
+      table { font-size: 0.82rem; }
+      th, td { padding: 9px 8px; }
+      .modal { padding: 18px; }
+      .modal-actions button { flex: 1; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <h1>Mitglieder-Analyse</h1>
-      <div class="settings-wrap">
-        <button id="settingsBtn" class="icon-btn" aria-expanded="false" aria-label="Einstellungen">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-        </button>
-        <div class="settings-menu" id="settingsMenu">
-          <button id="githubOpenBtn">GitHub Sync</button>
-          <button id="exportBtn">Backup Export</button>
-          <label class="btn-label">
-            Backup Import
-            <input type="file" id="importInput" accept=".json" />
-          </label>
-          <div class="menu-sep"></div>
-          <button id="resetBtn" class="danger">Daten löschen</button>
-        </div>
-      </div>
+      <button id="settingsBtn" class="icon-btn" aria-expanded="false" aria-label="Einstellungen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
     </header>
 
     <div class="toolbar">
@@ -684,6 +706,18 @@
     </div>
   </div>
 
+  <!-- Zahnrad-Menü direkt unter <body> (kein backdrop-filter-Problem mehr) -->
+  <div class="settings-menu" id="settingsMenu">
+    <button id="githubOpenBtn">GitHub Sync</button>
+    <button id="exportBtn">Backup Export</button>
+    <label class="btn-label">
+      Backup Import
+      <input type="file" id="importInput" accept=".json" />
+    </label>
+    <div class="menu-sep"></div>
+    <button id="resetBtn" class="danger">Daten löschen</button>
+  </div>
+
   <!-- GitHub Sync Modal -->
   <div class="modal-backdrop" id="githubModal">
     <div class="modal">
@@ -746,7 +780,6 @@
       const menuWidth = 230;
       const left = Math.max(12, Math.min(window.innerWidth - menuWidth - 12, rect.right - menuWidth));
       settingsMenu.style.left = `${left}px`;
-      settingsMenu.style.right = 'auto';
       settingsMenu.style.top = `${rect.bottom + 8}px`;
     }
 
@@ -765,7 +798,7 @@
     }, { passive: true });
 
     document.addEventListener('click', (e) => {
-      if (!settingsMenu.contains(e.target) && e.target !== settingsBtn) {
+      if (!settingsMenu.contains(e.target) && !settingsBtn.contains(e.target)) {
         settingsMenu.classList.remove('open');
         settingsBtn.setAttribute('aria-expanded', 'false');
       }
