@@ -10,33 +10,37 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #243247;
+      --bg: #0b1120;
+      --bg-grad: radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 38%),
+                 radial-gradient(circle at 85% 0%, rgba(168, 85, 247, 0.12), transparent 35%),
+                 #0b1120;
+      --card: rgba(30, 41, 59, 0.78);
+      --card-solid: #1e293b;
+      --card-2: rgba(51, 65, 85, 0.65);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
+      --accent-2: #6366f1;
       --green: #22c55e;
       --red: #ef4444;
       --amber: #f59e0b;
-      --purple: #a855f7;
-      --border: #334155;
-      --radius: 12px;
+      --border: rgba(148, 163, 184, 0.18);
+      --radius: 14px;
+      --shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg-grad);
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.5;
       padding: 20px;
+      min-height: 100vh;
     }
 
-    .container {
-      max-width: 1360px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1380px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -44,60 +48,85 @@
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      margin-bottom: 18px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+      padding: 18px 22px;
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
     }
 
-    header h1 { font-size: 1.5rem; font-weight: 700; }
-    header p { color: var(--muted); font-size: 0.9rem; }
+    header h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #f8fafc, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
 
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    header p { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
     button, .btn-label {
       background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--border);
       padding: 9px 14px;
-      border-radius: 8px;
-      font-size: 0.9rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: background 0.15s, border-color 0.15s;
+      gap: 7px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     button:hover, .btn-label:hover {
-      background: #334155;
-      border-color: var(--accent);
+      background: rgba(71, 85, 105, 0.8);
+      border-color: rgba(56, 189, 248, 0.6);
+      transform: translateY(-1px);
     }
+
+    button:active, .btn-label:active { transform: translateY(0); }
 
     button.primary, .btn-label.primary {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: var(--accent);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border: none;
       font-weight: 600;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25);
     }
 
-    button.primary:hover, .btn-label.primary:hover { background: #7dd3fc; }
+    button.primary:hover, .btn-label.primary:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.35);
+    }
 
-    button.danger { color: #fca5a5; border-color: #7f1d1d; }
-    button.danger:hover { background: #450a0a; }
+    button.github-btn {
+      background: rgba(15, 23, 42, 0.85);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    button.danger { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    button.danger:hover { background: rgba(127, 29, 29, 0.45); border-color: var(--red); }
 
     input[type="file"] { display: none; }
 
-    /* Navigation (Seiten / Unterseiten) */
+    /* Navigation */
     .main-nav {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .nav-btn {
       padding: 10px 18px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
       border-radius: 10px;
       background: var(--card);
@@ -106,41 +135,56 @@
     }
 
     .nav-btn.active {
-      background: var(--accent);
-      color: #0f172a;
+      background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(99,102,241,0.22));
+      color: #fff;
       border-color: var(--accent);
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.16);
     }
 
     .upload-bar {
       background: var(--card);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 14px 18px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 12px;
+      box-shadow: var(--shadow);
     }
 
-    .upload-bar label { font-size: 0.88rem; color: var(--muted); }
+    .upload-bar label { font-size: 0.86rem; color: var(--muted); }
 
     .upload-bar input[type="month"],
     .upload-bar select,
     .filter-input,
-    .filter-select {
-      background: var(--bg);
+    .filter-select,
+    .modal input {
+      background: rgba(15, 23, 42, 0.85);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 8px 12px;
       font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .upload-bar input[type="month"]:focus,
+    .upload-bar select:focus,
+    .filter-input:focus,
+    .filter-select:focus,
+    .modal input:focus {
+      border-color: var(--accent);
     }
 
     #statusMsg {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       margin-left: auto;
       color: var(--muted);
+      font-weight: 500;
     }
 
     #statusMsg.ok { color: var(--green); }
@@ -148,31 +192,44 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
       gap: 16px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     .card {
       background: var(--card);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px 20px;
+      padding: 20px;
       margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      transition: transform 0.18s ease, border-color 0.18s ease;
     }
 
-    .kpi-grid .card { margin-bottom: 0; }
+    .kpi-grid .card { margin-bottom: 0; position: relative; overflow: hidden; }
+    .kpi-grid .card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      opacity: 0.75;
+    }
+    .kpi-grid .card:hover { transform: translateY(-2px); border-color: rgba(56,189,248,0.45); }
 
     .kpi-label {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 6px;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      font-weight: 600;
     }
 
-    .kpi-value { font-size: 1.65rem; font-weight: 700; }
-    .kpi-sub { font-size: 0.84rem; margin-top: 6px; color: var(--muted); }
+    .kpi-value { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 0.83rem; margin-top: 6px; color: var(--muted); }
 
     .pos { color: var(--green); }
     .neg { color: var(--red); }
@@ -184,85 +241,97 @@
       gap: 16px;
       margin-bottom: 20px;
     }
-
     .grid-2 .card { margin-bottom: 0; }
 
-    h2 { font-size: 1.1rem; margin-bottom: 14px; font-weight: 600; }
+    h2 { font-size: 1.08rem; margin-bottom: 14px; font-weight: 700; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td {
-      padding: 10px 10px;
+      padding: 11px 10px;
       text-align: left;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
     }
-
     th {
       color: var(--muted);
       font-weight: 600;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
+      letter-spacing: 0.04em;
       white-space: nowrap;
     }
-
+    tbody tr { transition: background 0.12s ease; }
+    tbody tr:hover { background: rgba(56, 189, 248, 0.06); }
     tr:last-child td { border-bottom: none; }
     .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
 
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn { padding: 6px 12px; font-size: 0.85rem; border-radius: 6px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn { padding: 6px 12px; font-size: 0.84rem; border-radius: 8px; }
     .tab-btn.active {
       background: var(--accent);
-      color: #0f172a;
+      color: #0b1120;
       border-color: var(--accent);
-      font-weight: 600;
+      font-weight: 700;
     }
 
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-      align-items: center;
-    }
-
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
     .filter-input { flex: 1; min-width: 220px; }
 
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--muted);
-    }
+    .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); }
 
     .badge {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
       white-space: nowrap;
     }
-
     .badge-new { background: rgba(34,197,94,0.18); color: var(--green); }
     .badge-left { background: rgba(239,68,68,0.18); color: var(--red); }
     .badge-chg { background: rgba(245,158,11,0.18); color: var(--amber); }
     .badge-info { background: rgba(56,189,248,0.18); color: var(--accent); }
 
-    .page { display: none; }
+    .page { display: none; animation: fadeSlide 0.22s ease; }
     .page.active { display: block; }
 
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     canvas { max-height: 280px; }
+
+    /* GitHub Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+    }
+    .modal h2 { margin-bottom: 6px; }
+    .modal p { font-size: 0.85rem; color: var(--muted); margin-bottom: 16px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    .form-group input { width: 100%; }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+    .gh-status { font-size: 0.82rem; margin-top: 10px; min-height: 1.2em; }
   </style>
 </head>
 <body>
@@ -270,15 +339,16 @@
     <header>
       <div>
         <h1>Mitglieder-Analyse</h1>
-        <p>Nur wiederkehrende Monatsbeiträge · Anfängerkurs &amp; Aufnahmegebühr ausgeschlossen · 100 % lokal im Browser</p>
+        <p>Nur wiederkehrende Monatsbeiträge · Doppelte nicht summiert (außer +15 €) · Anfängerkurs &amp; Aufnahmegebühr ausgeschlossen</p>
       </div>
       <div class="actions">
-        <button id="exportBtn">Backup exportieren</button>
+        <button id="githubOpenBtn" class="github-btn">GitHub Sync</button>
+        <button id="exportBtn">Backup Export</button>
         <label class="btn-label">
-          Backup importieren
+          Backup Import
           <input type="file" id="importInput" accept=".json" />
         </label>
-        <button id="resetBtn" class="danger">Alle Daten löschen</button>
+        <button id="resetBtn" class="danger">Daten löschen</button>
       </div>
     </header>
 
@@ -302,7 +372,7 @@
 
     <div id="emptyState" class="card empty-state">
       <h2>Noch keine Daten vorhanden</h2>
-      <p style="margin-top:8px;">Wähle oben den Monat aus und lade deine <strong>Aktuelle Mitglieder.xlsx</strong> hoch.</p>
+      <p style="margin-top:8px;">Lade oben deine <strong>Aktuelle Mitglieder.xlsx</strong> hoch oder ziehe deine gespeicherten Daten über <strong>GitHub Sync</strong>.</p>
     </div>
 
     <!-- SEITE 1: ÜBERSICHT & MONATSVERGLEICH -->
@@ -331,7 +401,7 @@
       </section>
 
       <div class="card">
-        <h2>Monatsvergleich (Delta zum Vormonat – ohne Anfängerkurs &amp; Aufnahmegebühr)</h2>
+        <h2>Monatsvergleich (Delta zum Vormonat)</h2>
         <div class="table-wrap">
           <table id="historyTable">
             <thead>
@@ -377,7 +447,7 @@
       </div>
     </div>
 
-    <!-- SEITE 2: DASHBOARD (KPIs & DIAGRAMME) -->
+    <!-- SEITE 2: DASHBOARD -->
     <div id="page-dashboard" class="page">
       <section class="kpi-grid">
         <div class="card">
@@ -391,12 +461,12 @@
           <div class="kpi-sub" id="dkpiAgeRange">—</div>
         </div>
         <div class="card">
-          <div class="kpi-label">Anfängerkurs (Info, nicht gezählt)</div>
+          <div class="kpi-label">Anfängerkurs (Info)</div>
           <div class="kpi-value" id="dkpiAnfaenger">0 €</div>
           <div class="kpi-sub" id="dkpiAnfaengerCnt">0 Einträge</div>
         </div>
         <div class="card">
-          <div class="kpi-label">Einmalige Aufnahmegebühr (Info)</div>
+          <div class="kpi-label">Aufnahmegebühr (Info)</div>
           <div class="kpi-value" id="dkpiOneTime">0 €</div>
           <div class="kpi-sub" id="dkpiOneTimeCnt">0 Einträge</div>
         </div>
@@ -425,7 +495,7 @@
       </section>
     </div>
 
-    <!-- SEITE 3: ALLE MITGLIEDER (DETAILS) -->
+    <!-- SEITE 3: ALLE MITGLIEDER -->
     <div id="page-members" class="page">
       <div class="card">
         <h2>Alle Mitglieder – Vollständige Einzelansicht (<span id="filteredCount">0</span>)</h2>
@@ -464,8 +534,46 @@
     </div>
   </div>
 
+  <!-- GitHub Sync Modal -->
+  <div class="modal-backdrop" id="githubModal">
+    <div class="modal">
+      <h2>GitHub-Repo Sync</h2>
+      <p>Speichere und lade deine Monatsdaten direkt über dein GitHub-Repository, damit du sie von überall abrufen kannst. Zugangsdaten bleiben nur lokal in diesem Browser.</p>
+      <div class="form-group">
+        <label for="ghOwner">GitHub Benutzer / Org (Owner)</label>
+        <input type="text" id="ghOwner" placeholder="z. B. halimbrandt" />
+      </div>
+      <div class="form-group">
+        <label for="ghRepo">Repository-Name</label>
+        <input type="text" id="ghRepo" placeholder="z. B. mitglieder-analyse" />
+      </div>
+      <div class="form-group" style="display:grid;grid-template-columns:1fr 2fr;gap:10px;">
+        <div>
+          <label for="ghBranch">Branch</label>
+          <input type="text" id="ghBranch" value="main" />
+        </div>
+        <div>
+          <label for="ghPath">Dateipfad im Repo</label>
+          <input type="text" id="ghPath" value="data/mitglieder.json" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="ghToken">Personal Access Token (classic mit <code>repo</code>-Recht oder Fine-Grained Contents R/W)</label>
+        <input type="password" id="ghToken" placeholder="ghp_... oder github_pat_..." />
+      </div>
+      <div class="gh-status" id="ghStatus"></div>
+      <div class="modal-actions">
+        <button id="ghCloseBtn">Schließen</button>
+        <button id="ghPullBtn">Aus GitHub laden</button>
+        <button id="ghPushBtn" class="primary">In GitHub speichern</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = 'tf_kehl_mitglieder_analyse_v2';
+    const STORAGE_KEY = 'tf_kehl_mitglieder_analyse_v3';
+    const GH_CONFIG_KEY = 'tf_kehl_gh_config_v1';
+
     let store = loadStore();
     let activePage = 'overview';
     let activeTab = 'new';
@@ -484,7 +592,7 @@
 
     function loadStore() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tf_kehl_mitglieder_analyse_v2');
         return raw ? JSON.parse(raw) : { months: {} };
       } catch {
         return { months: {} };
@@ -520,20 +628,19 @@
 
     function normalizeDate(val) {
       if (!val) return '';
-      if (val instanceof Date && !isNaN(val)) {
-        return val.toISOString().slice(0, 10);
-      }
+      if (val instanceof Date && !isNaN(val)) return val.toISOString().slice(0, 10);
       return normalizeStr(val);
     }
 
-    // Trennt wiederkehrende Monatsbeiträge strikt von Anfängerkurs & Aufnahmegebühr
+    // Doppelte Monatsbeiträge NICHT summieren, außer Kombination mit +15,00 €
+    // Anfängerkurs & einmalige Aufnahmegebühr werden NICHT zu den Monatsbeiträgen gezählt
     function parseFeeCell(val) {
       if (val === null || val === undefined || String(val).trim() === '') {
         return { monthly: 0, anfaenger: 0, oneTime: 0 };
       }
       const s = String(val);
       const parts = s.split(/,\s+/);
-      let monthly = 0;
+      const monthlyList = [];
       let anfaenger = 0;
       let oneTime = 0;
 
@@ -547,9 +654,23 @@
         } else if (low.includes('anfänger') || low.includes('anfanger')) {
           anfaenger += amount;
         } else {
-          monthly += amount;
+          monthlyList.push(amount);
         }
       }
+
+      let monthly = 0;
+      if (monthlyList.length === 1) {
+        monthly = monthlyList[0];
+      } else if (monthlyList.length > 1) {
+        const hasFifteen = monthlyList.some(v => Math.abs(v - 15) < 0.001);
+        if (hasFifteen) {
+          monthly = monthlyList.reduce((acc, v) => acc + v, 0);
+        } else {
+          // Doppelte Monatsbeiträge ohne +15 nicht summieren (nur den höchsten / ersten einmal zählen)
+          monthly = Math.max(...monthlyList);
+        }
+      }
+
       return { monthly, anfaenger, oneTime };
     }
 
@@ -560,8 +681,7 @@
       for (const row of rows) {
         const getCol = (candidates) => {
           for (const key of Object.keys(row)) {
-            const kLow = key.trim().toLowerCase();
-            if (candidates.includes(kLow)) return row[key];
+            if (candidates.includes(key.trim().toLowerCase())) return row[key];
           }
           return '';
         };
@@ -590,9 +710,9 @@
           ebene1,
           notiz,
           rawBeitrag,
-          monthly: fees.monthly,       // Nur wiederkehrender Monatsbeitrag
-          anfaenger: fees.anfaenger,   // Separat (nicht in Gesamteinnahmen)
-          oneTime: fees.oneTime        // Separat (nicht in Gesamteinnahmen)
+          monthly: fees.monthly,
+          anfaenger: fees.anfaenger,
+          oneTime: fees.oneTime
         });
       }
 
@@ -615,7 +735,6 @@
         try {
           const data = new Uint8Array(evt.target.result);
           const workbook = XLSX.read(data, { type: 'array', cellDates: true });
-
           if (!workbook.SheetNames.length) {
             setStatus('Die Datei enthält keine Tabellenblätter.', 'err');
             return;
@@ -657,9 +776,7 @@
     });
 
     function computeDiff(currMembers, prevMembers) {
-      if (!prevMembers) {
-        return { newMembers: [], leftMembers: [], changedMembers: [] };
-      }
+      if (!prevMembers) return { newMembers: [], leftMembers: [], changedMembers: [] };
       const prevMap = new Map(prevMembers.map(m => [m.id, m]));
       const currMap = new Map(currMembers.map(m => [m.id, m]));
 
@@ -675,26 +792,13 @@
           }
         }
       }
-
-      const leftMembers = [];
-      for (const m of prevMembers) {
-        if (!currMap.has(m.id)) leftMembers.push(m);
-      }
-
+      const leftMembers = prevMembers.filter(m => !currMap.has(m.id));
       return { newMembers, leftMembers, changedMembers };
     }
 
     function summarizeMonth(members) {
-      let monthly = 0;
-      let anfaenger = 0;
-      let anfaengerCnt = 0;
-      let oneTime = 0;
-      let oneTimeCnt = 0;
-      let noFee = 0;
-      let paying = 0;
-      const groups = {};
-      const groupRev = {};
-      const ages = [];
+      let monthly = 0, anfaenger = 0, anfaengerCnt = 0, oneTime = 0, oneTimeCnt = 0, noFee = 0, paying = 0;
+      const groups = {}, groupRev = {}, ages = [];
 
       for (const m of members) {
         const fee = m.monthly || 0;
@@ -702,45 +806,22 @@
         if (fee > 0) paying++;
         else noFee++;
 
-        if ((m.anfaenger || 0) > 0) {
-          anfaenger += m.anfaenger;
-          anfaengerCnt++;
-        }
-        if ((m.oneTime || 0) > 0) {
-          oneTime += m.oneTime;
-          oneTimeCnt++;
-        }
+        if ((m.anfaenger || 0) > 0) { anfaenger += m.anfaenger; anfaengerCnt++; }
+        if ((m.oneTime || 0) > 0) { oneTime += m.oneTime; oneTimeCnt++; }
 
         const g = m.ebene1 || '-';
         groups[g] = (groups[g] || 0) + 1;
         groupRev[g] = (groupRev[g] || 0) + fee;
-
         if (m.alter !== null && !isNaN(m.alter)) ages.push(m.alter);
       }
 
-      return {
-        count: members.length,
-        monthly,
-        anfaenger,
-        anfaengerCnt,
-        oneTime,
-        oneTimeCnt,
-        noFee,
-        paying,
-        groups,
-        groupRev,
-        ages
-      };
+      return { count: members.length, monthly, anfaenger, anfaengerCnt, oneTime, oneTimeCnt, noFee, paying, groups, groupRev, ages };
     }
 
     function switchPage(pageId) {
       activePage = pageId;
-      document.querySelectorAll('.nav-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.page === pageId);
-      });
-      document.querySelectorAll('.page').forEach(p => {
-        p.classList.toggle('active', p.id === `page-${pageId}`);
-      });
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === pageId));
+      document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === `page-${pageId}`));
     }
 
     function render(selectedYm = null) {
@@ -767,9 +848,7 @@
         viewMonthSelect.appendChild(opt);
       }
 
-      const currentYm = selectedYm && store.months[selectedYm]
-        ? selectedYm
-        : sortedMonths[sortedMonths.length - 1];
+      const currentYm = selectedYm && store.months[selectedYm] ? selectedYm : sortedMonths[sortedMonths.length - 1];
       viewMonthSelect.value = currentYm;
 
       const idx = sortedMonths.indexOf(currentYm);
@@ -781,7 +860,6 @@
       const prevSum = prevMembers ? summarizeMonth(prevMembers) : null;
       const diff = computeDiff(currMembers, prevMembers);
 
-      // SEITE 1: KPIs
       document.getElementById('kpiMembers').textContent = currSum.count;
       const memDeltaEl = document.getElementById('kpiMembersDelta');
       if (prevSum) {
@@ -804,15 +882,10 @@
       }
 
       document.getElementById('kpiChurn').textContent = `${diff.newMembers.length} / ${diff.leftMembers.length}`;
-      document.getElementById('kpiChurnSub').textContent = prevYm
-        ? `Beitragsänderungen: ${diff.changedMembers.length}`
-        : 'Vergleich ab 2. Monat';
-
+      document.getElementById('kpiChurnSub').textContent = prevYm ? `Beitragsänderungen: ${diff.changedMembers.length}` : 'Vergleich ab 2. Monat';
       document.getElementById('kpiNoFee').textContent = currSum.noFee;
-      document.getElementById('kpiExcluded').textContent =
-        `Info (nicht gezählt): ${formatEur(currSum.anfaenger + currSum.oneTime)}`;
+      document.getElementById('kpiExcluded').textContent = `Info (nicht gezählt): ${formatEur(currSum.anfaenger + currSum.oneTime)}`;
 
-      // Monatsvergleichstabelle
       const tbodyHist = document.querySelector('#historyTable tbody');
       tbodyHist.innerHTML = '';
       sortedMonths.forEach((ym, i) => {
@@ -848,17 +921,14 @@
       document.getElementById('cntNoFee').textContent = noFeeMembers.length;
       renderDetailTable(diff, noFeeMembers);
 
-      // SEITE 2: DASHBOARD KPIs & Diagramme
       const avgFee = currSum.paying > 0 ? currSum.monthly / currSum.paying : 0;
       document.getElementById('dkpiAvgFee').textContent = formatEur(avgFee);
       document.getElementById('dkpiPayingCount').textContent = `${currSum.paying} zahlende Mitglieder`;
 
       if (currSum.ages.length) {
         const avgAge = currSum.ages.reduce((a, b) => a + b, 0) / currSum.ages.length;
-        const minAge = Math.min(...currSum.ages);
-        const maxAge = Math.max(...currSum.ages);
         document.getElementById('dkpiAvgAge').textContent = `${avgAge.toFixed(1)} J.`;
-        document.getElementById('dkpiAgeRange').textContent = `Spanne: ${minAge} – ${maxAge} Jahre`;
+        document.getElementById('dkpiAgeRange').textContent = `Spanne: ${Math.min(...currSum.ages)} – ${Math.max(...currSum.ages)} Jahre`;
       } else {
         document.getElementById('dkpiAvgAge').textContent = '—';
         document.getElementById('dkpiAgeRange').textContent = 'Keine Altersangaben';
@@ -870,8 +940,6 @@
       document.getElementById('dkpiOneTimeCnt').textContent = `${currSum.oneTimeCnt} Einträge`;
 
       renderCharts(sortedMonths, currSum);
-
-      // SEITE 3: ALLE MITGLIEDER
       populateGroupFilter(currSum.groups);
       renderMembersTable(currMembers);
     }
@@ -881,18 +949,10 @@
       tbody.innerHTML = '';
 
       let list = [];
-      if (activeTab === 'new') {
-        list = diff.newMembers.map(m => ({ ...m, badge: '<span class="badge badge-new">Neu</span>' }));
-      } else if (activeTab === 'left') {
-        list = diff.leftMembers.map(m => ({ ...m, badge: '<span class="badge badge-left">Abgang</span>' }));
-      } else if (activeTab === 'changed') {
-        list = diff.changedMembers.map(m => ({
-          ...m,
-          badge: `<span class="badge badge-chg">${formatEur(m.oldMonthly)} → ${formatEur(m.monthly)}</span>`
-        }));
-      } else {
-        list = noFeeMembers.map(m => ({ ...m, badge: '<span class="badge badge-chg">Kein Monatsbeitrag</span>' }));
-      }
+      if (activeTab === 'new') list = diff.newMembers.map(m => ({ ...m, badge: '<span class="badge badge-new">Neu</span>' }));
+      else if (activeTab === 'left') list = diff.leftMembers.map(m => ({ ...m, badge: '<span class="badge badge-left">Abgang</span>' }));
+      else if (activeTab === 'changed') list = diff.changedMembers.map(m => ({ ...m, badge: `<span class="badge badge-chg">${formatEur(m.oldMonthly)} → ${formatEur(m.monthly)}</span>` }));
+      else list = noFeeMembers.map(m => ({ ...m, badge: '<span class="badge badge-chg">Kein Monatsbeitrag</span>' }));
 
       if (!list.length) {
         tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Keine Einträge in dieser Kategorie.</td></tr>`;
@@ -936,7 +996,6 @@
         if (fFilter === 'none' && (m.monthly > 0)) return false;
         if (fFilter === 'anfaenger' && !(m.anfaenger > 0)) return false;
         if (fFilter === 'onetime' && !(m.oneTime > 0)) return false;
-
         if (q) {
           const hay = `${m.name} ${m.ebene1} ${m.geburtstag} ${m.rawBeitrag} ${m.notiz}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -981,30 +1040,16 @@
         data: {
           labels,
           datasets: [
-            {
-              label: 'Monatl. Einnahmen (€)',
-              data: revData,
-              borderColor: '#38bdf8',
-              backgroundColor: 'rgba(56,189,248,0.15)',
-              tension: 0.25,
-              yAxisID: 'y'
-            },
-            {
-              label: 'Mitglieder',
-              data: memData,
-              borderColor: '#22c55e',
-              backgroundColor: 'rgba(34,197,94,0.15)',
-              tension: 0.25,
-              yAxisID: 'y1'
-            }
+            { label: 'Monatl. Einnahmen (€)', data: revData, borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.16)', tension: 0.3, fill: true, yAxisID: 'y' },
+            { label: 'Mitglieder', data: memData, borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.12)', tension: 0.3, yAxisID: 'y1' }
           ]
         },
         options: {
           responsive: true,
           plugins: { legend: { labels: { color: '#f8fafc' } } },
           scales: {
-            x: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } },
-            y: { type: 'linear', position: 'left', ticks: { color: '#38bdf8' }, grid: { color: '#334155' } },
+            x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.12)' } },
+            y: { type: 'linear', position: 'left', ticks: { color: '#38bdf8' }, grid: { color: 'rgba(148,163,184,0.12)' } },
             y1: { type: 'linear', position: 'right', ticks: { color: '#22c55e' }, grid: { drawOnChartArea: false } }
           }
         }
@@ -1016,15 +1061,9 @@
         type: 'doughnut',
         data: {
           labels: groupLabels,
-          datasets: [{
-            data: groupLabels.map(g => currSum.groups[g]),
-            backgroundColor: ['#38bdf8', '#22c55e', '#f59e0b', '#a855f7', '#ef4444', '#14b8a6']
-          }]
+          datasets: [{ data: groupLabels.map(g => currSum.groups[g]), backgroundColor: ['#38bdf8', '#22c55e', '#f59e0b', '#a855f7', '#ef4444', '#14b8a6'], borderWidth: 0 }]
         },
-        options: {
-          responsive: true,
-          plugins: { legend: { position: 'bottom', labels: { color: '#f8fafc' } } }
-        }
+        options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#f8fafc' } } } }
       });
 
       if (groupRevChartInstance) groupRevChartInstance.destroy();
@@ -1032,19 +1071,14 @@
         type: 'bar',
         data: {
           labels: groupLabels,
-          datasets: [{
-            label: 'Monatsbeiträge (€)',
-            data: groupLabels.map(g => currSum.groupRev[g] || 0),
-            backgroundColor: '#38bdf8',
-            borderRadius: 6
-          }]
+          datasets: [{ label: 'Monatsbeiträge (€)', data: groupLabels.map(g => currSum.groupRev[g] || 0), backgroundColor: '#38bdf8', borderRadius: 8 }]
         },
         options: {
           responsive: true,
           plugins: { legend: { display: false } },
           scales: {
             x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
-            y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }
+            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.12)' } }
           }
         }
       });
@@ -1062,19 +1096,14 @@
         type: 'bar',
         data: {
           labels: Object.keys(buckets),
-          datasets: [{
-            label: 'Mitglieder',
-            data: Object.values(buckets),
-            backgroundColor: '#22c55e',
-            borderRadius: 6
-          }]
+          datasets: [{ label: 'Mitglieder', data: Object.values(buckets), backgroundColor: '#22c55e', borderRadius: 8 }]
         },
         options: {
           responsive: true,
           plugins: { legend: { display: false } },
           scales: {
             x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
-            y: { ticks: { color: '#94a3b8', precision: 0 }, grid: { color: '#334155' } }
+            y: { ticks: { color: '#94a3b8', precision: 0 }, grid: { color: 'rgba(148,163,184,0.12)' } }
           }
         }
       });
@@ -1088,12 +1117,8 @@
       setStatus(`Monat ${formatMonth(ym)} gelöscht.`, '');
     };
 
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchPage(btn.dataset.page));
-    });
-
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchPage(btn.dataset.page)));
     viewMonthSelect.addEventListener('change', (e) => render(e.target.value));
-
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -1104,14 +1129,10 @@
     });
 
     ['searchInput', 'groupFilter', 'feeFilter'].forEach(id => {
-      document.getElementById(id).addEventListener('input', () => {
-        const ym = viewMonthSelect.value;
-        if (store.months[ym]) renderMembersTable(store.months[ym].members);
-      });
-      document.getElementById(id).addEventListener('change', () => {
-        const ym = viewMonthSelect.value;
-        if (store.months[ym]) renderMembersTable(store.months[ym].members);
-      });
+      const el = document.getElementById(id);
+      const handler = () => { const ym = viewMonthSelect.value; if (store.months[ym]) renderMembersTable(store.months[ym].members); };
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
     });
 
     document.getElementById('exportBtn').addEventListener('click', () => {
@@ -1131,9 +1152,7 @@
       reader.onload = (evt) => {
         try {
           const parsed = JSON.parse(evt.target.result);
-          if (!parsed || typeof parsed.months !== 'object') {
-            throw new Error('Ungültiges Backup-Format.');
-          }
+          if (!parsed || typeof parsed.months !== 'object') throw new Error('Ungültiges Backup-Format.');
           store = parsed;
           saveStore();
           render();
@@ -1153,6 +1172,126 @@
       saveStore();
       render();
       setStatus('Alle Daten wurden gelöscht.', '');
+    });
+
+    // -------- GITHUB REPO SYNC --------
+    const ghModal = document.getElementById('githubModal');
+    const ghStatus = document.getElementById('ghStatus');
+    const ghFields = {
+      owner: document.getElementById('ghOwner'),
+      repo: document.getElementById('ghRepo'),
+      branch: document.getElementById('ghBranch'),
+      path: document.getElementById('ghPath'),
+      token: document.getElementById('ghToken')
+    };
+
+    function loadGhConfig() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem(GH_CONFIG_KEY) || '{}');
+        ghFields.owner.value = cfg.owner || '';
+        ghFields.repo.value = cfg.repo || '';
+        ghFields.branch.value = cfg.branch || 'main';
+        ghFields.path.value = cfg.path || 'data/mitglieder.json';
+        ghFields.token.value = cfg.token || '';
+      } catch {}
+    }
+
+    function saveGhConfig() {
+      const cfg = {
+        owner: ghFields.owner.value.trim(),
+        repo: ghFields.repo.value.trim(),
+        branch: ghFields.branch.value.trim() || 'main',
+        path: ghFields.path.value.trim().replace(/^\/+/, '') || 'data/mitglieder.json',
+        token: ghFields.token.value.trim()
+      };
+      localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg));
+      return cfg;
+    }
+
+    function setGhStatus(msg, color = 'var(--muted)') {
+      ghStatus.textContent = msg;
+      ghStatus.style.color = color;
+    }
+
+    document.getElementById('githubOpenBtn').addEventListener('click', () => {
+      loadGhConfig();
+      setGhStatus('');
+      ghModal.classList.add('open');
+    });
+    document.getElementById('ghCloseBtn').addEventListener('click', () => ghModal.classList.remove('open'));
+    ghModal.addEventListener('click', (e) => { if (e.target === ghModal) ghModal.classList.remove('open'); });
+
+    document.getElementById('ghPullBtn').addEventListener('click', async () => {
+      const cfg = saveGhConfig();
+      if (!cfg.owner || !cfg.repo || !cfg.path) {
+        setGhStatus('Bitte Owner, Repo und Dateipfad angeben.', 'var(--red)');
+        return;
+      }
+      setGhStatus('Lade aus GitHub...', 'var(--accent)');
+      try {
+        const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(cfg.branch)}`;
+        const headers = { 'Accept': 'application/vnd.github+json' };
+        if (cfg.token) headers['Authorization'] = `Bearer ${cfg.token}`;
+        const res = await fetch(url, { headers });
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+        const data = await res.json();
+        const binStr = atob(data.content.replace(/\n/g, ''));
+        const bytes = Uint8Array.from(binStr, c => c.charCodeAt(0));
+        const decoded = new TextDecoder().decode(bytes);
+        const parsed = JSON.parse(decoded);
+        if (!parsed || typeof parsed.months !== 'object') throw new Error('Ungültiges JSON-Format im Repo.');
+        store = parsed;
+        saveStore();
+        render();
+        setGhStatus(`Erfolgreich geladen (${Object.keys(store.months).length} Monate).`, 'var(--green)');
+        setStatus('Daten aus GitHub geladen.', 'ok');
+      } catch (err) {
+        setGhStatus(`Fehler: ${err.message}`, 'var(--red)');
+      }
+    });
+
+    document.getElementById('ghPushBtn').addEventListener('click', async () => {
+      const cfg = saveGhConfig();
+      if (!cfg.owner || !cfg.repo || !cfg.path || !cfg.token) {
+        setGhStatus('Für das Speichern werden Owner, Repo, Pfad und Token benötigt.', 'var(--red)');
+        return;
+      }
+      setGhStatus('Speichere in GitHub...', 'var(--accent)');
+      try {
+        const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path.split('/').map(encodeURIComponent).join('/')}`;
+        const headers = {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': `Bearer ${cfg.token}`,
+          'Content-Type': 'application/json'
+        };
+
+        let sha = null;
+        const getRes = await fetch(`${url}?ref=${encodeURIComponent(cfg.branch)}`, { headers });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+        }
+
+        const jsonStr = JSON.stringify(store, null, 2);
+        const utf8Bytes = new TextEncoder().encode(jsonStr);
+        let binStr = '';
+        for (let i = 0; i < utf8Bytes.length; i++) binStr += String.fromCharCode(utf8Bytes[i]);
+        const contentB64 = btoa(binStr);
+
+        const body = {
+          message: `Mitglieder-Daten aktualisiert (${new Date().toISOString().slice(0, 10)})`,
+          content: contentB64,
+          branch: cfg.branch
+        };
+        if (sha) body.sha = sha;
+
+        const putRes = await fetch(url, { method: 'PUT', headers, body: JSON.stringify(body) });
+        if (!putRes.ok) throw new Error(`HTTP ${putRes.status}: ${putRes.statusText}`);
+        setGhStatus('Erfolgreich in GitHub gespeichert!', 'var(--green)');
+        setStatus('Daten in GitHub synchronisiert.', 'ok');
+      } catch (err) {
+        setGhStatus(`Fehler: ${err.message}`, 'var(--red)');
+      }
     });
 
     render();
