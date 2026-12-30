@@ -53,6 +53,8 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
+      position: relative;
+      z-index: 20;
     }
 
     header h1 {
@@ -116,16 +118,16 @@
     button.icon-btn[aria-expanded="true"] svg { transform: rotate(90deg); }
 
     .settings-menu {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 8px);
+      position: fixed;
+      right: 22px;
+      top: 86px;
       width: 230px;
       background: var(--card-solid);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 8px;
-      box-shadow: 0 20px 48px rgba(2, 6, 23, 0.72);
-      z-index: 600;
+      box-shadow: 0 22px 54px rgba(2, 6, 23, 0.85);
+      z-index: 950;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -184,6 +186,8 @@
       align-items: center;
       gap: 12px;
       margin-bottom: 18px;
+      position: relative;
+      z-index: 5;
     }
 
     .main-nav {
@@ -737,11 +741,29 @@
     const now = new Date();
     monthInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
+    function positionSettingsMenu() {
+      const rect = settingsBtn.getBoundingClientRect();
+      const menuWidth = 230;
+      const left = Math.max(12, Math.min(window.innerWidth - menuWidth - 12, rect.right - menuWidth));
+      settingsMenu.style.left = `${left}px`;
+      settingsMenu.style.right = 'auto';
+      settingsMenu.style.top = `${rect.bottom + 8}px`;
+    }
+
     settingsBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       const open = settingsMenu.classList.toggle('open');
       settingsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) positionSettingsMenu();
     });
+
+    window.addEventListener('resize', () => {
+      if (settingsMenu.classList.contains('open')) positionSettingsMenu();
+    });
+    window.addEventListener('scroll', () => {
+      if (settingsMenu.classList.contains('open')) positionSettingsMenu();
+    }, { passive: true });
+
     document.addEventListener('click', (e) => {
       if (!settingsMenu.contains(e.target) && e.target !== settingsBtn) {
         settingsMenu.classList.remove('open');
@@ -1334,6 +1356,7 @@
 
     document.getElementById('exportBtn').addEventListener('click', () => {
       settingsMenu.classList.remove('open');
+      settingsBtn.setAttribute('aria-expanded', 'false');
       const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1345,6 +1368,7 @@
 
     document.getElementById('importInput').addEventListener('change', (e) => {
       settingsMenu.classList.remove('open');
+      settingsBtn.setAttribute('aria-expanded', 'false');
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -1364,6 +1388,7 @@
 
     document.getElementById('resetBtn').addEventListener('click', () => {
       settingsMenu.classList.remove('open');
+      settingsBtn.setAttribute('aria-expanded', 'false');
       if (!confirm('Alle Daten löschen?')) return;
       store = { months: {}, overrides: {} };
       saveStore();
@@ -1410,6 +1435,7 @@
 
     document.getElementById('githubOpenBtn').addEventListener('click', () => {
       settingsMenu.classList.remove('open');
+      settingsBtn.setAttribute('aria-expanded', 'false');
       loadGhConfig();
       setGhStatus('');
       ghModal.classList.add('open');
