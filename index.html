@@ -1,1296 +1,890 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mitglieder-Analyse | Top Fighter - Kehl e.V.</title>
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- SheetJS (XLSX) via CDN -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <!-- Chart.js via CDN -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mitglieder-Analyse – Top Fighter Kehl</title>
+  <!-- SheetJS (xlsx) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#eff6ff',
-              100: '#dbeafe',
-              500: '#3b82f6',
-              600: '#2563eb',
-              700: '#1d4ed8',
-              900: '#0f172a',
-            }
-          }
-        }
-      }
-    }
-  </script>
   <style>
-    body { font-family: 'Inter', system-ui, sans-serif; }
-    .drop-active { border-color: #2563eb !important; background-color: #eff6ff !important; }
-    /* Custom scrollbar */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #f1f5f9; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #243247;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --border: #334155;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button, .btn-label {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover, .btn-label:hover {
+      background: #334155;
+      border-color: var(--accent);
+    }
+
+    button.primary, .btn-label.primary {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    button.primary:hover, .btn-label.primary:hover {
+      background: #7dd3fc;
+    }
+
+    button.danger {
+      color: #fca5a5;
+      border-color: #7f1d1d;
+    }
+
+    button.danger:hover {
+      background: #450a0a;
+    }
+
+    input[type="file"] { display: none; }
+
+    .upload-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .upload-bar label {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .upload-bar input[type="month"], .upload-bar select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+
+    #statusMsg {
+      font-size: 0.88rem;
+      margin-left: auto;
+      color: var(--muted);
+    }
+
+    #statusMsg.ok { color: var(--green); }
+    #statusMsg.err { color: var(--red); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.7rem;
+      font-weight: 700;
+    }
+
+    .kpi-sub {
+      font-size: 0.85rem;
+      margin-top: 6px;
+      color: var(--muted);
+    }
+
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .warn { color: var(--amber); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .table-wrap { overflow-x: auto; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      border-radius: 6px;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-new { background: rgba(34,197,94,0.18); color: var(--green); }
+    .badge-left { background: rgba(239,68,68,0.18); color: var(--red); }
+    .badge-chg { background: rgba(245,158,11,0.18); color: var(--amber); }
+
+    canvas { max-height: 280px; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
-
-  <!-- Toast / Benachrichtigungs-Container (kein alert/confirm!) -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
-  <!-- Bestätigungs-Modal -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
-      <h3 id="confirmTitle" class="text-lg font-bold text-slate-900">Bestätigung</h3>
-      <p id="confirmMessage" class="text-sm text-slate-600 mt-2"></p>
-      <div class="flex justify-end gap-3 mt-6">
-        <button id="confirmCancelBtn" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Abbrechen</button>
-        <button id="confirmOkBtn" class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-xl transition">Bestätigen</button>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Mitglieder-Analyse</h1>
+        <p>Monatlicher Excel-Export · 100 % lokal im Browser (DSGVO-sicher)</p>
       </div>
+      <div class="actions">
+        <button id="exportBtn" title="Alle gespeicherten Monate als JSON sichern">Backup exportieren</button>
+        <label class="btn-label" title="Gesichertes JSON-Backup laden">
+          Backup importieren
+          <input type="file" id="importInput" accept=".json" />
+        </label>
+        <button id="resetBtn" class="danger">Alle Daten löschen</button>
+      </div>
+    </header>
+
+    <section class="upload-bar">
+      <label for="monthInput">Monat für Import:</label>
+      <input type="month" id="monthInput" />
+      <label class="btn-label primary">
+        Excel-Export hochladen (.xlsx / .csv)
+        <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" />
+      </label>
+      <label for="viewMonthSelect" style="margin-left:8px;">Ansicht:</label>
+      <select id="viewMonthSelect"></select>
+      <span id="statusMsg">Bereit für den ersten Excel-Export.</span>
+    </section>
+
+    <div id="emptyState" class="card empty-state">
+      <h2>Noch keine Daten vorhanden</h2>
+      <p style="margin-top:8px;">Wähle oben den Monat aus und lade deine <strong>Aktuelle Mitglieder.xlsx</strong> hoch.</p>
+    </div>
+
+    <div id="dashboard" style="display:none;">
+      <section class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Mitglieder gesamt</div>
+          <div class="kpi-value" id="kpiMembers">0</div>
+          <div class="kpi-sub" id="kpiMembersDelta">—</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Monatliche Gesamteinnahmen</div>
+          <div class="kpi-value" id="kpiRevenue">0 €</div>
+          <div class="kpi-sub" id="kpiRevenueDelta">—</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Neuzugänge / Abgänge</div>
+          <div class="kpi-value" id="kpiChurn">0 / 0</div>
+          <div class="kpi-sub" id="kpiChurnSub">Im Vergleich zum Vormonat</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Ohne Beitragseintrag</div>
+          <div class="kpi-value" id="kpiNoFee">0</div>
+          <div class="kpi-sub" id="kpiOneTime">Einmalgebühren: 0 €</div>
+        </div>
+      </section>
+
+      <section class="grid-2">
+        <div class="card">
+          <h2>Entwicklung Mitglieder &amp; Einnahmen</h2>
+          <canvas id="trendChart"></canvas>
+        </div>
+        <div class="card">
+          <h2>Verteilung nach Gruppe (Ebene 1)</h2>
+          <canvas id="groupChart"></canvas>
+        </div>
+      </section>
+
+      <section class="card" style="margin-bottom:24px;">
+        <h2>Monatsvergleich (Delta zum Vormonat)</h2>
+        <div class="table-wrap">
+          <table id="historyTable">
+            <thead>
+              <tr>
+                <th>Monat</th>
+                <th class="num">Mitglieder</th>
+                <th class="num">Diff. Mitgl.</th>
+                <th class="num">Zugänge</th>
+                <th class="num">Abgänge</th>
+                <th class="num">Einnahmen (€)</th>
+                <th class="num">Diff. (€)</th>
+                <th class="num">Diff. (%)</th>
+                <th class="num">Aktion</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Änderungsdetails zum Vormonat</h2>
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="new">Neuzugänge (<span id="cntNew">0</span>)</button>
+          <button class="tab-btn" data-tab="left">Abgänge / Kündigungen (<span id="cntLeft">0</span>)</button>
+          <button class="tab-btn" data-tab="changed">Beitragsänderungen (<span id="cntChanged">0</span>)</button>
+          <button class="tab-btn" data-tab="nofee">Ohne Beitrag (<span id="cntNoFee">0</span>)</button>
+        </div>
+        <div class="table-wrap">
+          <table id="detailTable">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Gruppe</th>
+                <th>Status / Detail</th>
+                <th class="num">Beitrag (€)</th>
+                <th>Notiz</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
     </div>
   </div>
 
-  <!-- Top Header -->
-  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-wrap items-center justify-between py-3.5 gap-3">
-        <!-- Branding -->
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-inner shrink-0">
-            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
-            </svg>
-          </div>
-          <div>
-            <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Mitglieder-Analyse</h1>
-            <p class="text-xs text-slate-400">Top Fighter - Kehl e.V. &bull; 100% lokal im Browser</p>
-          </div>
-        </div>
-
-        <!-- Toolbar Actions -->
-        <div class="flex flex-wrap items-center gap-2">
-          <!-- Anfängerkurs Toggle -->
-          <label class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700/80 px-3 py-1.5 rounded-xl cursor-pointer transition text-xs font-medium border border-slate-700">
-            <input type="checkbox" id="includeBeginnerToggle" class="rounded text-blue-500 focus:ring-blue-500 bg-slate-900 border-slate-600" checked>
-            <span>Anfängerkurs einrechnen</span>
-          </label>
-
-          <!-- Upload Button (öffnet Upload-Panel) -->
-          <button id="toggleUploadBtn" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shadow-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
-            </svg>
-            Excel hochladen
-          </button>
-
-          <!-- Backup Export -->
-          <button id="exportJsonBtn" title="Alle gespeicherten Monate als JSON sichern" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-2 rounded-xl transition border border-slate-700">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
-            </svg>
-            <span class="hidden sm:inline">Backup</span>
-          </button>
-
-          <!-- Backup Import -->
-          <label title="JSON-Backup importieren" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-2 rounded-xl transition border border-slate-700 cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z"/>
-            </svg>
-            <span class="hidden sm:inline">Import</span>
-            <input type="file" id="importJsonInput" accept=".json" class="hidden">
-          </label>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-    <!-- Upload-Panel (klappbar, bei Empty State automatisch offen) -->
-    <section id="uploadSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 hidden">
-      <div class="flex items-start justify-between gap-4 mb-4">
-        <div>
-          <h2 class="text-base font-bold text-slate-900">Monatlichen Excel-Export einlesen</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Erwartete Spalten: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">Vorname</code>, <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">Nachname</code>, <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">Alter</code>, <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">Mitgliedsbeitrag</code>, <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">Notiz</code>, <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">Geburtstag</code>, <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">Ebene 1</code>. Die Datei wird ausschließlich lokal in deinem Browser verarbeitet.</p>
-        </div>
-        <button id="closeUploadBtn" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
-        <!-- Monatsauswahl -->
-        <div class="flex flex-col justify-between bg-slate-50 rounded-xl p-4 border border-slate-200">
-          <div>
-            <label for="uploadMonthInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Ziel-Monat wählen</label>
-            <input type="month" id="uploadMonthInput" class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <p class="text-xs text-slate-500 mt-2">Falls dieser Monat bereits existiert, kannst du ihn nach Rückfrage überschreiben.</p>
-          </div>
-          <label class="flex items-center gap-2 mt-4 text-xs text-slate-600 cursor-pointer">
-            <input type="checkbox" id="overwriteCheckbox" class="rounded text-blue-600 focus:ring-blue-500 border-slate-300">
-            <span>Vorhandenen Monat direkt überschreiben</span>
-          </label>
-        </div>
-
-        <!-- Drag & Drop Zone -->
-        <div id="dropZone" class="md:col-span-2 border-2 border-dashed border-slate-300 hover:border-blue-400 rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition bg-slate-50/50">
-          <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" class="hidden">
-          <div class="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mb-3">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m6.75 12l-3-3m0 0l-3 3m3-3v6m-1.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
-            </svg>
-          </div>
-          <p class="text-sm font-semibold text-slate-800">Excel-Datei hier ablegen oder klicken</p>
-          <p class="text-xs text-slate-500 mt-1">Unterstützt .xlsx und .xls (z. B. "Aktuelle Mitglieder.xlsx")</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Empty State (wenn noch keine Daten gespeichert sind) -->
-    <section id="emptyState" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 sm:p-12 text-center hidden">
-      <div class="w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-4">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
-        </svg>
-      </div>
-      <h2 class="text-xl font-bold text-slate-900">Noch keine Monatsdaten vorhanden</h2>
-      <p class="text-sm text-slate-500 max-w-md mx-auto mt-2">
-        Lade oben deine erste <strong class="text-slate-700">Aktuelle Mitglieder.xlsx</strong> hoch, um die Auswertung zu starten – oder lade zum Testen realistische Beispieldaten für 3 Monate.
-      </p>
-      <div class="flex flex-wrap items-center justify-center gap-3 mt-6">
-        <button id="emptyUploadBtn" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
-          Erste Excel hochladen
-        </button>
-        <button id="loadDemoBtn" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition">
-          Beispieldaten laden (Demo)
-        </button>
-      </div>
-    </section>
-
-    <!-- Dashboard Content (sichtbar sobald >= 1 Monat vorhanden) -->
-    <div id="dashboardContent" class="space-y-6 hidden">
-
-      <!-- Monats-Steuerung -->
-      <div class="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-3 rounded-2xl shadow-sm border border-slate-200">
-        <div class="flex flex-wrap items-center gap-3">
-          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ausgewählter Monat:</span>
-          <select id="activeMonthSelect" class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
-          <span id="compareInfoBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium"></span>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="deleteMonthBtn" class="text-xs font-medium text-red-600 hover:text-red-700 hover:bg-red-50 px-3 py-1.5 rounded-xl transition">
-            Diesen Monat löschen
-          </button>
-        </div>
-      </div>
-
-      <!-- KPI-Karten -->
-      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- KPI 1: Aktive Mitglieder -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Aktive Mitglieder</span>
-            <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
-            </span>
-          </div>
-          <div class="mt-3 flex items-baseline gap-2.5">
-            <span id="kpiMembers" class="text-3xl font-extrabold text-slate-900">0</span>
-            <span id="kpiMembersDelta" class="text-xs font-bold px-2 py-0.5 rounded-full"></span>
-          </div>
-          <p id="kpiMembersSub" class="text-xs text-slate-500 mt-2">Basis-Monat</p>
-        </div>
-
-        <!-- KPI 2: Monatliche Gesamteinnahmen -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Monatseinnahmen (Soll)</span>
-            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </span>
-          </div>
-          <div class="mt-3 flex items-baseline gap-2 flex-wrap">
-            <span id="kpiRevenue" class="text-3xl font-extrabold text-slate-900">0,00 €</span>
-            <span id="kpiRevenueDelta" class="text-xs font-bold px-2 py-0.5 rounded-full"></span>
-          </div>
-          <p id="kpiRevenueSub" class="text-xs text-slate-500 mt-2">inkl. Anfängerkurs</p>
-        </div>
-
-        <!-- KPI 3: Neuzugänge vs. Kündigungen -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Zugänge / Abgänge</span>
-            <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
-            </span>
-          </div>
-          <div class="mt-3 grid grid-cols-2 gap-2">
-            <div class="bg-emerald-50 rounded-xl p-2 text-center border border-emerald-100">
-              <div id="kpiNewCount" class="text-lg font-extrabold text-emerald-700">–</div>
-              <div id="kpiNewRev" class="text-[11px] font-medium text-emerald-600">Neu</div>
-            </div>
-            <div class="bg-rose-50 rounded-xl p-2 text-center border border-rose-100">
-              <div id="kpiLeftCount" class="text-lg font-extrabold text-rose-700">–</div>
-              <div id="kpiLeftRev" class="text-[11px] font-medium text-rose-600">Abgang</div>
-            </div>
-          </div>
-          <p id="kpiChurnSub" class="text-xs text-slate-500 mt-2">Vergleich zum Vormonat</p>
-        </div>
-
-        <!-- KPI 4: Ø Beitrag & Einmalgebühren -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ø Beitrag & Einmalig</span>
-            <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z"/></svg>
-            </span>
-          </div>
-          <div class="mt-3 flex items-baseline gap-2">
-            <span id="kpiAvgRev" class="text-3xl font-extrabold text-slate-900">0,00 €</span>
-            <span class="text-xs text-slate-500">/ Zahler</span>
-          </div>
-          <div class="flex items-center justify-between text-xs mt-2 pt-2 border-t border-slate-100">
-            <span class="text-slate-500">Einmalig: <strong id="kpiOneTime" class="text-slate-800">0 €</strong></span>
-            <span class="text-slate-500">Ohne Beitrag: <strong id="kpiNoFee" class="text-amber-600">0</strong></span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Diagramme -->
-      <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Verlauf Einnahmen & Mitglieder -->
-        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">Entwicklung: Einnahmen & Mitgliederzahl</h3>
-              <p class="text-xs text-slate-500">Monatliche Gesamteinnahmen (Balken) und Mitgliederanzahl (Linie)</p>
-            </div>
-          </div>
-          <div class="relative h-64 sm:h-72 w-full">
-            <canvas id="trendChart"></canvas>
-          </div>
-        </div>
-
-        <!-- Verteilung Ebene 1 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">Verteilung nach Ebene 1</h3>
-              <p class="text-xs text-slate-500">Aktueller Monat</p>
-            </div>
-            <select id="groupChartMode" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-medium text-slate-700">
-              <option value="members">Mitglieder</option>
-              <option value="revenue">Einnahmen (€)</option>
-            </select>
-          </div>
-          <div class="relative h-56 flex-1 w-full">
-            <canvas id="groupChart"></canvas>
-          </div>
-        </div>
-      </section>
-
-      <!-- Monatsvergleich-Tabelle -->
-      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">Monatsvergleich (Verlauf)</h3>
-            <p class="text-xs text-slate-500">Übersicht aller hochgeladenen Monate inkl. Veränderung zum jeweiligen Vormonat</p>
-          </div>
-          <button id="exportCsvBtn" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
-            CSV exportieren
-          </button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
-              <tr>
-                <th class="px-4 py-3 font-semibold">Monat</th>
-                <th class="px-4 py-3 font-semibold text-right">Mitglieder</th>
-                <th class="px-4 py-3 font-semibold text-center">Zugänge / Abgänge / Netto</th>
-                <th class="px-4 py-3 font-semibold text-right">Monatseinnahmen</th>
-                <th class="px-4 py-3 font-semibold text-right">Delta €</th>
-                <th class="px-4 py-3 font-semibold text-right">Delta %</th>
-                <th class="px-4 py-3 font-semibold text-right">Einmalgebühren</th>
-                <th class="px-4 py-3 font-semibold text-right">Ohne Beitrag</th>
-              </tr>
-            </thead>
-            <tbody id="comparisonTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- Detail-Ansicht: Änderungen zum Vormonat -->
-      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
-          <!-- Tabs -->
-          <div class="flex flex-wrap items-center gap-1.5" id="detailTabs">
-            <button data-tab="added" class="tab-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition bg-blue-600 text-white">
-              Neuzugänge <span id="tabCountAdded" class="ml-1 opacity-80">0</span>
-            </button>
-            <button data-tab="removed" class="tab-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition bg-slate-100 text-slate-700 hover:bg-slate-200">
-              Abgänge / Kündigungen <span id="tabCountRemoved" class="ml-1 opacity-80">0</span>
-            </button>
-            <button data-tab="changed" class="tab-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition bg-slate-100 text-slate-700 hover:bg-slate-200">
-              Beitragsänderungen <span id="tabCountChanged" class="ml-1 opacity-80">0</span>
-            </button>
-            <button data-tab="issues" class="tab-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition bg-slate-100 text-slate-700 hover:bg-slate-200">
-              Ohne Beitrag / Duplikate <span id="tabCountIssues" class="ml-1 opacity-80">0</span>
-            </button>
-          </div>
-
-          <!-- Suche & Filter -->
-          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            <select id="groupFilterSelect" class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="">Alle Ebenen</option>
-            </select>
-            <div class="relative flex-1 sm:w-52">
-              <input type="text" id="detailSearchInput" placeholder="Name oder Notiz suchen..." class="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-            </div>
-          </div>
-        </div>
-
-        <!-- Detail Table Container -->
-        <div class="overflow-x-auto max-h-96">
-          <table class="w-full text-sm text-left">
-            <thead id="detailTableHead" class="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200 sticky top-0"></thead>
-            <tbody id="detailTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-        <div id="detailEmptyMessage" class="hidden py-10 text-center text-xs text-slate-500">
-          Keine Einträge für diese Auswahl gefunden.
-        </div>
-      </section>
-
-    </div>
-  </main>
-
-  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center text-xs text-slate-400">
-    Top Fighter - Kehl e.V. &bull; Mitglieder-Analyse Dashboard &bull; Alle Excel-Dateien werden ausschließlich lokal in deinem Browser verarbeitet und gespeichert.
-  </footer>
-
   <script>
-    // =========================================================
-    // 1. STATE & KONSTANTEN
-    // =========================================================
-    const STORAGE_KEY = 'tfk_mitglieder_analyse_v1';
-    let appState = {
-      months: {}, // { "2026-12": { month: "2026-12", uploadedAt: "...", fileName: "...", members: [...] } }
-      activeMonth: null,
-      includeBeginner: true,
-      activeTab: 'added',
-      groupChartMode: 'members'
-    };
-
+    const STORAGE_KEY = 'tf_kehl_mitglieder_analyse_v1';
+    let store = loadStore();
+    let activeTab = 'new';
     let trendChartInstance = null;
     let groupChartInstance = null;
 
-    // =========================================================
-    // 2. HILFSFUNKTIONEN (Formatierung, Toast, Confirm)
-    // =========================================================
-    function formatEUR(val) {
-      return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(val || 0);
+    const monthInput = document.getElementById('monthInput');
+    const viewMonthSelect = document.getElementById('viewMonthSelect');
+    const statusMsg = document.getElementById('statusMsg');
+
+    // Aktuellen Monat vorbelegen
+    const now = new Date();
+    monthInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : { months: {} };
+      } catch {
+        return { months: {} };
+      }
     }
 
-    function formatMonthLabel(ym) {
-      if (!ym) return '';
+    function saveStore() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    }
+
+    function setStatus(msg, type = '') {
+      statusMsg.textContent = msg;
+      statusMsg.className = type;
+    }
+
+    function formatEur(val) {
+      return new Intl.NumberFormat('de-DE', {
+        style: 'currency',
+        currency: 'EUR',
+        minimumFractionDigits: 2
+      }).format(val || 0);
+    }
+
+    function formatMonth(ym) {
       const [y, m] = ym.split('-');
-      const months = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
-      return `${months[parseInt(m, 10) - 1] || m} ${y}`;
+      const date = new Date(Number(y), Number(m) - 1, 1);
+      return date.toLocaleDateString('de-DE', { month: 'short', year: 'numeric' });
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function normalizeStr(s) {
+      return String(s ?? '').trim().replace(/\s+/g, ' ');
     }
 
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      const colors = type === 'error'
-        ? 'bg-rose-600 text-white'
-        : type === 'warning'
-        ? 'bg-amber-500 text-white'
-        : 'bg-slate-900 text-white';
-      el.className = `${colors} pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center justify-between gap-3 transition-all duration-300`;
-      el.innerHTML = `<span>${escapeHtml(message)}</span>`;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(8px)';
-        setTimeout(() => el.remove(), 300);
-      }, 3500);
-    }
-
-    function showConfirm(title, message) {
-      return new Promise((resolve) => {
-        const modal = document.getElementById('confirmModal');
-        document.getElementById('confirmTitle').textContent = title;
-        document.getElementById('confirmMessage').textContent = message;
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-
-        const cleanup = (result) => {
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
-          document.getElementById('confirmOkBtn').onclick = null;
-          document.getElementById('confirmCancelBtn').onclick = null;
-          resolve(result);
-        };
-
-        document.getElementById('confirmOkBtn').onclick = () => cleanup(true);
-        document.getElementById('confirmCancelBtn').onclick = () => cleanup(false);
-      });
-    }
-
-    // =========================================================
-    // 3. PARSING-LOGIK (exakt für Aktuelle Mitglieder.xlsx)
-    // =========================================================
-    function cleanGroup(val) {
-      if (!val) return 'Nicht zugeordnet';
-      const s = String(val).trim();
-      if (!s || s === '-') return 'Nicht zugeordnet';
-      const parts = [...new Set(s.split(',').map(p => p.trim()).filter(p => p && p !== '-'))];
-      return parts.length ? parts.join(', ') : 'Nicht zugeordnet';
-    }
-
-    function parseGermanDate(val) {
-      if (!val && val !== 0) return '';
-      if (typeof val === 'number') {
-        // Excel serial date
-        const d = new Date(Math.round((val - 25569) * 86400 * 1000));
-        if (!isNaN(d.getTime())) {
-          return d.toISOString().split('T')[0];
-        }
+    function parseFeeCell(val) {
+      if (val === null || val === undefined || String(val).trim() === '') {
+        return { monthly: 0, anfaenger: 0, oneTime: 0, recurring: 0 };
       }
-      return String(val).trim();
-    }
+      const s = String(val);
+      // Trennt an ", " (Komma + Leerzeichen), damit Dezimalkommas (54,00) erhalten bleiben
+      const parts = s.split(/,\s+/);
+      let monthly = 0;
+      let anfaenger = 0;
+      let oneTime = 0;
 
-    function parseFees(feeRaw) {
-      if (feeRaw === null || feeRaw === undefined || String(feeRaw).trim() === '') {
-        return { regular: 0, beginner: 0, oneTime: 0, raw: '' };
-      }
-      const raw = String(feeRaw).trim();
-      // Teile nach ", " vor einem Buchstaben (damit Dezimalkommas wie "59,00" intakt bleiben)
-      const items = raw.split(/,\s*(?=[A-Za-zÄÖÜäöüß])/);
-      let regular = 0, beginner = 0, oneTime = 0;
-
-      for (const item of items) {
-        const lower = item.toLowerCase();
-        // Extrahiere letzten Betrag im Teilstring (z.B. 59,00 oder 30)
-        const matches = item.match(/(\d+(?:[.,]\d{1,2})?)/g);
-        const amount = matches ? parseFloat(matches[matches.length - 1].replace(',', '.')) : 0;
-        if (isNaN(amount)) continue;
-
-        if (lower.includes('einmalig') || lower.includes('aufnahmegebühr') || lower.includes('aufnahmegebuehr')) {
+      for (const p of parts) {
+        const match = p.match(/(\d+[.,]\d{1,2}|\d+)/);
+        if (!match) continue;
+        const amount = parseFloat(match[1].replace(',', '.')) || 0;
+        const low = p.toLowerCase();
+        if (low.includes('aufnahme') || low.includes('einmalig')) {
           oneTime += amount;
-        } else if (lower.includes('anfängerkurs') || lower.includes('anfaengerkurs')) {
-          beginner += amount;
+        } else if (low.includes('anfänger') || low.includes('anfanger')) {
+          anfaenger += amount;
         } else {
-          regular += amount;
+          monthly += amount;
         }
       }
-
       return {
-        regular: Math.round(regular * 100) / 100,
-        beginner: Math.round(beginner * 100) / 100,
-        oneTime: Math.round(oneTime * 100) / 100,
-        raw
+        monthly,
+        anfaenger,
+        oneTime,
+        recurring: monthly + anfaenger
       };
     }
 
-    function buildMemberKey(vorname, nachname, geburtstag) {
-      return `${(vorname || '').trim().toLowerCase()}|${(nachname || '').trim().toLowerCase()}|${(geburtstag || '').trim().toLowerCase()}`;
+    function normalizeDate(val) {
+      if (!val) return '';
+      if (val instanceof Date && !isNaN(val)) {
+        return val.toISOString().slice(0, 10);
+      }
+      return normalizeStr(val);
     }
 
-    function getMemberMonthlyFee(member) {
-      return member.regularFee + (appState.includeBeginner ? member.beginnerFee : 0);
-    }
-
-    function processExcelRows(rows) {
+    function parseExcelRows(rows) {
       const members = [];
-      const seenKeys = new Map();
+      const seenKeys = {};
 
       for (const row of rows) {
-        const vorname = String(row['Vorname'] ?? '').trim();
-        const nachname = String(row['Nachname'] ?? '').trim();
+        // Flexible Spaltenerkennung (Groß-/Kleinschreibung & Leerzeichen egal)
+        const getCol = (candidates) => {
+          for (const key of Object.keys(row)) {
+            const kLow = key.trim().toLowerCase();
+            if (candidates.includes(kLow)) return row[key];
+          }
+          return '';
+        };
+
+        const vorname = normalizeStr(getCol(['vorname', 'first name', 'firstname']));
+        const nachname = normalizeStr(getCol(['nachname', 'name', 'last name', 'lastname']));
         if (!vorname && !nachname) continue;
 
-        const alter = row['Alter'] !== undefined && row['Alter'] !== '' ? String(row['Alter']).trim() : '';
-        const geburtstag = parseGermanDate(row['Geburtstag']);
-        const notiz = String(row['Notiz'] ?? '').trim();
-        const ebene = cleanGroup(row['Ebene 1']);
-        const fees = parseFees(row['Mitgliedsbeitrag']);
+        const geburtstag = normalizeDate(getCol(['geburtstag', 'geburtsdatum', 'dob']));
+        const ebene1 = normalizeStr(getCol(['ebene 1', 'gruppe', 'abteilung'])) || '-';
+        const notiz = normalizeStr(getCol(['notiz', 'notizen', 'bemerkung']));
+        const rawBeitrag = normalizeStr(getCol(['mitgliedsbeitrag', 'beitrag', 'fee']));
+        const fees = parseFeeCell(rawBeitrag);
 
-        const key = buildMemberKey(vorname, nachname, geburtstag);
-        const isDuplicate = seenKeys.has(key);
-        seenKeys.set(key, (seenKeys.get(key) || 0) + 1);
+        // Eindeutiger Schlüssel (inkl. Laufnummer bei echten Dubletten)
+        const baseKey = `${vorname.toLowerCase()}|${nachname.toLowerCase()}|${geburtstag.toLowerCase()}`;
+        seenKeys[baseKey] = (seenKeys[baseKey] || 0) + 1;
+        const id = seenKeys[baseKey] > 1 ? `${baseKey}#${seenKeys[baseKey]}` : baseKey;
 
         members.push({
-          key: isDuplicate ? `${key}#dup${seenKeys.get(key)}` : key,
-          baseKey: key,
-          vorname,
-          nachname,
-          alter,
+          id,
+          name: `${vorname} ${nachname}`.trim(),
           geburtstag,
+          ebene1,
           notiz,
-          ebene,
-          regularFee: fees.regular,
-          beginnerFee: fees.beginner,
-          oneTimeFee: fees.oneTime,
-          feeRaw: fees.raw,
-          isDuplicate
+          rawBeitrag,
+          monthly: fees.monthly,
+          anfaenger: fees.anfaenger,
+          oneTime: fees.oneTime,
+          recurring: fees.recurring
         });
       }
+
       return members;
     }
 
-    // =========================================================
-    // 4. ANALYSE & MONATSVERGLEICH
-    // =========================================================
-    function getSortedMonths() {
-      return Object.keys(appState.months).sort();
-    }
+    // EXCEL UPLOAD (ArrayBuffer + robuster Parser)
+    document.getElementById('excelInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
 
-    function getPreviousMonthKey(monthKey) {
-      const sorted = getSortedMonths();
-      const idx = sorted.indexOf(monthKey);
-      return idx > 0 ? sorted[idx - 1] : null;
-    }
-
-    function analyzeMonth(monthKey) {
-      const currentData = appState.months[monthKey];
-      if (!currentData) return null;
-
-      const prevKey = getPreviousMonthKey(monthKey);
-      const prevData = prevKey ? appState.months[prevKey] : null;
-
-      const members = currentData.members || [];
-      let totalRevenue = 0;
-      let totalOneTime = 0;
-      let noFeeCount = 0;
-      let payingCount = 0;
-      let duplicateCount = 0;
-      const byGroup = {};
-
-      for (const m of members) {
-        const fee = getMemberMonthlyFee(m);
-        totalRevenue += fee;
-        totalOneTime += m.oneTimeFee || 0;
-        if (fee <= 0) noFeeCount++; else payingCount++;
-        if (m.isDuplicate) duplicateCount++;
-
-        if (!byGroup[m.ebene]) byGroup[m.ebene] = { count: 0, revenue: 0 };
-        byGroup[m.ebene].count++;
-        byGroup[m.ebene].revenue += fee;
-      }
-
-      totalRevenue = Math.round(totalRevenue * 100) / 100;
-      totalOneTime = Math.round(totalOneTime * 100) / 100;
-      const avgFee = payingCount > 0 ? totalRevenue / payingCount : 0;
-
-      // Vergleich mit Vormonat
-      let added = [], removed = [], changed = [];
-      let prevMembersCount = null, prevRevenue = null;
-
-      if (prevData) {
-        const prevMembers = prevData.members || [];
-        prevMembersCount = prevMembers.length;
-        prevRevenue = Math.round(prevMembers.reduce((sum, m) => sum + getMemberMonthlyFee(m), 0) * 100) / 100;
-
-        const currMap = new Map(members.map(m => [m.key, m]));
-        const prevMap = new Map(prevMembers.map(m => [m.key, m]));
-
-        for (const [k, m] of currMap.entries()) {
-          if (!prevMap.has(k)) {
-            added.push(m);
-          } else {
-            const pm = prevMap.get(k);
-            const oldFee = getMemberMonthlyFee(pm);
-            const newFee = getMemberMonthlyFee(m);
-            if (Math.abs(newFee - oldFee) > 0.005) {
-              changed.push({ ...m, oldFee, newFee, diff: newFee - oldFee });
-            }
-          }
-        }
-
-        for (const [k, pm] of prevMap.entries()) {
-          if (!currMap.has(k)) {
-            removed.push(pm);
-          }
-        }
-      }
-
-      const addedRev = added.reduce((s, m) => s + getMemberMonthlyFee(m), 0);
-      const removedRev = removed.reduce((s, m) => s + getMemberMonthlyFee(m), 0);
-      const deltaMembers = prevMembersCount !== null ? members.length - prevMembersCount : null;
-      const deltaRev = prevRevenue !== null ? Math.round((totalRevenue - prevRevenue) * 100) / 100 : null;
-      const deltaRevPct = prevRevenue && prevRevenue > 0 ? (deltaRev / prevRevenue) * 100 : null;
-
-      const issues = members.filter(m => getMemberMonthlyFee(m) <= 0 || m.isDuplicate);
-
-      return {
-        monthKey,
-        prevKey,
-        count: members.length,
-        totalRevenue,
-        totalOneTime,
-        noFeeCount,
-        payingCount,
-        duplicateCount,
-        avgFee,
-        byGroup,
-        added,
-        removed,
-        changed,
-        issues,
-        addedRev,
-        removedRev,
-        deltaMembers,
-        deltaRev,
-        deltaRevPct
-      };
-    }
-
-    // =========================================================
-    // 5. PERSISTENZ (localStorage & JSON Backup)
-    // =========================================================
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          months: appState.months,
-          activeMonth: appState.activeMonth,
-          includeBeginner: appState.includeBeginner
-        }));
-      } catch (e) {
-        showToast('Speicherlimit im Browser erreicht. Bitte JSON-Backup nutzen.', 'warning');
-      }
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          appState.months = parsed.months || {};
-          appState.activeMonth = parsed.activeMonth || null;
-          appState.includeBeginner = parsed.includeBeginner !== false;
-          document.getElementById('includeBeginnerToggle').checked = appState.includeBeginner;
-        }
-      } catch (e) {
-        console.error('Fehler beim Laden aus localStorage:', e);
-      }
-      const sorted = getSortedMonths();
-      if (!appState.activeMonth || !appState.months[appState.activeMonth]) {
-        appState.activeMonth = sorted.length ? sorted[sorted.length - 1] : null;
-      }
-    }
-
-    // =========================================================
-    // 6. UI RENDERING
-    // =========================================================
-    function renderAll() {
-      const sorted = getSortedMonths();
-      const emptyEl = document.getElementById('emptyState');
-      const dashEl = document.getElementById('dashboardContent');
-
-      if (sorted.length === 0) {
-        emptyEl.classList.remove('hidden');
-        dashEl.classList.add('hidden');
+      const ym = monthInput.value;
+      if (!ym) {
+        setStatus('Bitte zuerst einen Monat auswählen.', 'err');
+        e.target.value = '';
         return;
       }
 
-      emptyEl.classList.add('hidden');
-      dashEl.classList.remove('hidden');
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const workbook = XLSX.read(data, { type: 'array', cellDates: true });
 
-      if (!appState.activeMonth || !appState.months[appState.activeMonth]) {
-        appState.activeMonth = sorted[sorted.length - 1];
+          if (!workbook.SheetNames.length) {
+            setStatus('Die Datei enthält keine Tabellenblätter.', 'err');
+            return;
+          }
+
+          const sheetName = workbook.SheetNames.includes('Aktuelle Mitglieder')
+            ? 'Aktuelle Mitglieder'
+            : workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[sheetName];
+
+          const rows = XLSX.utils.sheet_to_json(worksheet, { defval: '', raw: false });
+          if (!rows.length) {
+            setStatus(`Blatt "${sheetName}" enthält keine lesbaren Zeilen.`, 'err');
+            return;
+          }
+
+          const members = parseExcelRows(rows);
+          if (!members.length) {
+            setStatus(`Keine Mitglieder gefunden. Prüfe die Spaltenüberschriften (Vorname, Nachname).`, 'err');
+            return;
+          }
+
+          store.months[ym] = {
+            importedAt: new Date().toISOString(),
+            fileName: file.name,
+            members
+          };
+          saveStore();
+          render(ym);
+          setStatus(`Erfolgreich importiert: ${members.length} Mitglieder für ${formatMonth(ym)}.`, 'ok');
+        } catch (err) {
+          console.error(err);
+          setStatus(`Fehler beim Lesen der Datei: ${err.message}`, 'err');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.onerror = () => {
+        setStatus('Datei konnte nicht gelesen werden.', 'err');
+        e.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    function computeDiff(currMembers, prevMembers) {
+      if (!prevMembers) {
+        return { newMembers: [], leftMembers: [], changedMembers: [] };
+      }
+      const prevMap = new Map(prevMembers.map(m => [m.id, m]));
+      const currMap = new Map(currMembers.map(m => [m.id, m]));
+
+      const newMembers = [];
+      const changedMembers = [];
+      for (const m of currMembers) {
+        if (!prevMap.has(m.id)) {
+          newMembers.push(m);
+        } else {
+          const oldM = prevMap.get(m.id);
+          if (Math.abs((oldM.recurring || 0) - (m.recurring || 0)) > 0.001) {
+            changedMembers.push({ ...m, oldRecurring: oldM.recurring || 0 });
+          }
+        }
       }
 
-      // Monats-Select aktualisieren
-      const select = document.getElementById('activeMonthSelect');
-      select.innerHTML = sorted.slice().reverse().map(m =>
-        `<option value="${m}" ${m === appState.activeMonth ? 'selected' : ''}>${formatMonthLabel(m)} (${appState.months[m].members.length} Mitgl.)</option>`
-      ).join('');
+      const leftMembers = [];
+      for (const m of prevMembers) {
+        if (!currMap.has(m.id)) {
+          leftMembers.push(m);
+        }
+      }
 
-      const analysis = analyzeMonth(appState.activeMonth);
-      renderKPIs(analysis);
-      renderComparisonTable(sorted);
-      renderCharts(sorted, analysis);
-      renderDetailSection(analysis);
+      return { newMembers, leftMembers, changedMembers };
     }
 
-    function renderKPIs(a) {
-      document.getElementById('compareInfoBadge').textContent = a.prevKey
-        ? `Vergleich mit ${formatMonthLabel(a.prevKey)}`
-        : 'Erster erfasster Monat (Basis)';
+    function summarizeMonth(members) {
+      let recurring = 0;
+      let oneTime = 0;
+      let noFee = 0;
+      const groups = {};
 
-      // Mitglieder
-      document.getElementById('kpiMembers').textContent = a.count;
-      const mDeltaEl = document.getElementById('kpiMembersDelta');
-      if (a.deltaMembers !== null) {
-        const sign = a.deltaMembers > 0 ? '+' : '';
-        mDeltaEl.textContent = `${sign}${a.deltaMembers}`;
-        mDeltaEl.className = `text-xs font-bold px-2 py-0.5 rounded-full ${
-          a.deltaMembers > 0 ? 'bg-emerald-100 text-emerald-700' :
-          a.deltaMembers < 0 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'
-        }`;
-        document.getElementById('kpiMembersSub').textContent = `Vormonat: ${a.count - a.deltaMembers}`;
-      } else {
-        mDeltaEl.textContent = 'Basis';
-        mDeltaEl.className = 'text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500';
-        document.getElementById('kpiMembersSub').textContent = 'Noch kein Vormonat';
+      for (const m of members) {
+        recurring += m.recurring || 0;
+        oneTime += m.oneTime || 0;
+        if (!m.recurring || m.recurring === 0) noFee++;
+        const g = m.ebene1 || '-';
+        groups[g] = (groups[g] || 0) + 1;
       }
 
-      // Einnahmen
-      document.getElementById('kpiRevenue').textContent = formatEUR(a.totalRevenue);
-      const rDeltaEl = document.getElementById('kpiRevenueDelta');
-      if (a.deltaRev !== null) {
-        const sign = a.deltaRev > 0 ? '+' : '';
-        const pct = a.deltaRevPct !== null ? ` (${sign}${a.deltaRevPct.toFixed(1).replace('.', ',')}%)` : '';
-        rDeltaEl.textContent = `${sign}${formatEUR(a.deltaRev)}${pct}`;
-        rDeltaEl.className = `text-xs font-bold px-2 py-0.5 rounded-full ${
-          a.deltaRev > 0 ? 'bg-emerald-100 text-emerald-700' :
-          a.deltaRev < 0 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'
-        }`;
-      } else {
-        rDeltaEl.textContent = 'Basis';
-        rDeltaEl.className = 'text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500';
-      }
-      document.getElementById('kpiRevenueSub').textContent = appState.includeBeginner
-        ? 'inkl. Anfängerkurs-Beiträge'
-        : 'ohne Anfängerkurs-Beiträge';
-
-      // Zugänge / Abgänge
-      if (a.prevKey) {
-        document.getElementById('kpiNewCount').textContent = `+${a.added.length}`;
-        document.getElementById('kpiNewRev').textContent = `+${formatEUR(a.addedRev)}`;
-        document.getElementById('kpiLeftCount').textContent = `-${a.removed.length}`;
-        document.getElementById('kpiLeftRev').textContent = `-${formatEUR(a.removedRev)}`;
-        document.getElementById('kpiChurnSub').textContent = `${a.changed.length} Beitragsänderung(en)`;
-      } else {
-        document.getElementById('kpiNewCount').textContent = '–';
-        document.getElementById('kpiNewRev').textContent = 'Neu';
-        document.getElementById('kpiLeftCount').textContent = '–';
-        document.getElementById('kpiLeftRev').textContent = 'Abgang';
-        document.getElementById('kpiChurnSub').textContent = 'Ab dem 2. Monat verfügbar';
-      }
-
-      // Durchschnitt & Einmalig
-      document.getElementById('kpiAvgRev').textContent = formatEUR(a.avgFee);
-      document.getElementById('kpiOneTime').textContent = formatEUR(a.totalOneTime);
-      document.getElementById('kpiNoFee').textContent = a.noFeeCount;
+      return { count: members.length, recurring, oneTime, noFee, groups };
     }
 
-    function renderComparisonTable(sortedMonths) {
-      const tbody = document.getElementById('comparisonTableBody');
-      tbody.innerHTML = sortedMonths.slice().reverse().map(m => {
-        const a = analyzeMonth(m);
-        const isActive = m === appState.activeMonth;
-        const deltaRevClass = a.deltaRev > 0 ? 'text-emerald-600 font-semibold' : a.deltaRev < 0 ? 'text-rose-600 font-semibold' : 'text-slate-400';
-        const sign = v => (v > 0 ? '+' : '');
-        const netBadge = a.deltaMembers === null
-          ? '<span class="text-slate-400 text-xs">Basis</span>'
-          : `<span class="text-emerald-600 font-medium">+${a.added.length}</span> / <span class="text-rose-600 font-medium">-${a.removed.length}</span> &rarr; <span class="px-1.5 py-0.5 rounded-full text-xs font-bold ${a.deltaMembers > 0 ? 'bg-emerald-100 text-emerald-700' : a.deltaMembers < 0 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}">${sign(a.deltaMembers)}${a.deltaMembers}</span>`;
+    function render(selectedYm = null) {
+      const sortedMonths = Object.keys(store.months).sort();
+      const emptyEl = document.getElementById('emptyState');
+      const dashEl = document.getElementById('dashboard');
 
-        return `
-          <tr class="hover:bg-slate-50 cursor-pointer transition ${isActive ? 'bg-blue-50/50' : ''}" onclick="selectMonth('${m}')">
-            <td class="px-4 py-3 font-semibold text-slate-900 whitespace-nowrap">
-              ${formatMonthLabel(m)}
-              ${isActive ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded font-bold uppercase">Aktiv</span>' : ''}
-            </td>
-            <td class="px-4 py-3 text-right font-bold text-slate-800">${a.count}</td>
-            <td class="px-4 py-3 text-center whitespace-nowrap text-xs">${netBadge}</td>
-            <td class="px-4 py-3 text-right font-bold text-slate-900 whitespace-nowrap">${formatEUR(a.totalRevenue)}</td>
-            <td class="px-4 py-3 text-right whitespace-nowrap ${deltaRevClass}">${a.deltaRev !== null ? `${sign(a.deltaRev)}${formatEUR(a.deltaRev)}` : '–'}</td>
-            <td class="px-4 py-3 text-right whitespace-nowrap ${deltaRevClass}">${a.deltaRevPct !== null ? `${sign(a.deltaRevPct)}${a.deltaRevPct.toFixed(1).replace('.', ',')}%` : '–'}</td>
-            <td class="px-4 py-3 text-right text-slate-600 whitespace-nowrap">${formatEUR(a.totalOneTime)}</td>
-            <td class="px-4 py-3 text-right ${a.noFeeCount > 0 ? 'text-amber-600 font-semibold' : 'text-slate-400'}">${a.noFeeCount}</td>
-          </tr>
+      viewMonthSelect.innerHTML = '';
+      if (!sortedMonths.length) {
+        emptyEl.style.display = 'block';
+        dashEl.style.display = 'none';
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+      dashEl.style.display = 'block';
+
+      for (const ym of sortedMonths) {
+        const opt = document.createElement('option');
+        opt.value = ym;
+        opt.textContent = formatMonth(ym);
+        viewMonthSelect.appendChild(opt);
+      }
+
+      const currentYm = selectedYm && store.months[selectedYm]
+        ? selectedYm
+        : sortedMonths[sortedMonths.length - 1];
+      viewMonthSelect.value = currentYm;
+
+      const idx = sortedMonths.indexOf(currentYm);
+      const prevYm = idx > 0 ? sortedMonths[idx - 1] : null;
+      const currMembers = store.months[currentYm].members;
+      const prevMembers = prevYm ? store.months[prevYm].members : null;
+
+      const currSum = summarizeMonth(currMembers);
+      const prevSum = prevMembers ? summarizeMonth(prevMembers) : null;
+      const diff = computeDiff(currMembers, prevMembers);
+
+      // KPIs
+      document.getElementById('kpiMembers').textContent = currSum.count;
+      const memDeltaEl = document.getElementById('kpiMembersDelta');
+      if (prevSum) {
+        const d = currSum.count - prevSum.count;
+        const sign = d > 0 ? '+' : '';
+        memDeltaEl.innerHTML = `<span class="${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}">${sign}${d}</span> ggü. ${formatMonth(prevYm)}`;
+      } else {
+        memDeltaEl.textContent = 'Basis-Monat';
+      }
+
+      document.getElementById('kpiRevenue').textContent = formatEur(currSum.recurring);
+      const revDeltaEl = document.getElementById('kpiRevenueDelta');
+      if (prevSum) {
+        const d = currSum.recurring - prevSum.recurring;
+        const pct = prevSum.recurring > 0 ? (d / prevSum.recurring) * 100 : 0;
+        const sign = d > 0 ? '+' : '';
+        revDeltaEl.innerHTML = `<span class="${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}">${sign}${formatEur(d)} (${sign}${pct.toFixed(1)}%)</span> ggü. ${formatMonth(prevYm)}`;
+      } else {
+        revDeltaEl.textContent = 'Monatsbeitrag + Anfängerkurs';
+      }
+
+      document.getElementById('kpiChurn').textContent = `${diff.newMembers.length} / ${diff.leftMembers.length}`;
+      document.getElementById('kpiChurnSub').textContent = prevYm
+        ? `Beitragsänderungen: ${diff.changedMembers.length}`
+        : 'Vergleich ab 2. Monat';
+
+      document.getElementById('kpiNoFee').textContent = currSum.noFee;
+      document.getElementById('kpiOneTime').textContent = `Einmalgebühren: ${formatEur(currSum.oneTime)}`;
+
+      // Monatsvergleichstabelle
+      const tbodyHist = document.querySelector('#historyTable tbody');
+      tbodyHist.innerHTML = '';
+      sortedMonths.forEach((ym, i) => {
+        const mList = store.months[ym].members;
+        const s = summarizeMonth(mList);
+        const pList = i > 0 ? store.months[sortedMonths[i - 1]].members : null;
+        const pSum = pList ? summarizeMonth(pList) : null;
+        const dInfo = computeDiff(mList, pList);
+
+        const dMem = pSum ? s.count - pSum.count : null;
+        const dRev = pSum ? s.recurring - pSum.recurring : null;
+        const dPct = pSum && pSum.recurring > 0 ? (dRev / pSum.recurring) * 100 : null;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${formatMonth(ym)}</strong></td>
+          <td class="num">${s.count}</td>
+          <td class="num ${dMem > 0 ? 'pos' : dMem < 0 ? 'neg' : ''}">${dMem === null ? '—' : (dMem > 0 ? '+' : '') + dMem}</td>
+          <td class="num">${pList ? dInfo.newMembers.length : '—'}</td>
+          <td class="num">${pList ? dInfo.leftMembers.length : '—'}</td>
+          <td class="num">${formatEur(s.recurring)}</td>
+          <td class="num ${dRev > 0 ? 'pos' : dRev < 0 ? 'neg' : ''}">${dRev === null ? '—' : (dRev > 0 ? '+' : '') + formatEur(dRev)}</td>
+          <td class="num ${dPct > 0 ? 'pos' : dPct < 0 ? 'neg' : ''}">${dPct === null ? '—' : (dPct > 0 ? '+' : '') + dPct.toFixed(1) + '%'}</td>
+          <td class="num"><button class="danger" style="padding:4px 8px;font-size:0.75rem;" onclick="deleteMonth('${ym}')">Löschen</button></td>
         `;
-      }).join('');
+        tbodyHist.appendChild(tr);
+      });
+
+      // Detail-Tabs
+      const noFeeMembers = currMembers.filter(m => !m.recurring || m.recurring === 0);
+      document.getElementById('cntNew').textContent = diff.newMembers.length;
+      document.getElementById('cntLeft').textContent = diff.leftMembers.length;
+      document.getElementById('cntChanged').textContent = diff.changedMembers.length;
+      document.getElementById('cntNoFee').textContent = noFeeMembers.length;
+
+      renderDetailTable(diff, noFeeMembers);
+      renderCharts(sortedMonths, currSum);
     }
 
-    function selectMonth(m) {
-      appState.activeMonth = m;
-      saveState();
-      renderAll();
+    function renderDetailTable(diff, noFeeMembers) {
+      const tbody = document.querySelector('#detailTable tbody');
+      tbody.innerHTML = '';
+
+      let list = [];
+      if (activeTab === 'new') {
+        list = diff.newMembers.map(m => ({ ...m, badge: '<span class="badge badge-new">Neu</span>' }));
+      } else if (activeTab === 'left') {
+        list = diff.leftMembers.map(m => ({ ...m, badge: '<span class="badge badge-left">Abgang</span>' }));
+      } else if (activeTab === 'changed') {
+        list = diff.changedMembers.map(m => ({
+          ...m,
+          badge: `<span class="badge badge-chg">${formatEur(m.oldRecurring)} → ${formatEur(m.recurring)}</span>`
+        }));
+      } else {
+        list = noFeeMembers.map(m => ({ ...m, badge: '<span class="badge badge-chg">Kein Beitrag</span>' }));
+      }
+
+      if (!list.length) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Keine Einträge in dieser Kategorie.</td>`;
+        tbody.appendChild(tr);
+        return;
+      }
+
+      for (const m of list) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${m.name}</td>
+          <td>${m.ebene1}</td>
+          <td>${m.badge}</td>
+          <td class="num">${formatEur(m.recurring)}</td>
+          <td style="color:var(--muted);font-size:0.82rem;">${m.notiz && m.notiz !== '-' ? m.notiz : ''}</td>
+        `;
+        tbody.appendChild(tr);
+      }
     }
 
-    function renderCharts(sortedMonths, activeAnalysis) {
-      // 1. Trend Chart
-      const labels = sortedMonths.map(formatMonthLabel);
-      const revenues = sortedMonths.map(m => analyzeMonth(m).totalRevenue);
-      const memberCounts = sortedMonths.map(m => analyzeMonth(m).count);
+    function renderCharts(sortedMonths, currSum) {
+      const labels = sortedMonths.map(formatMonth);
+      const revData = sortedMonths.map(ym => summarizeMonth(store.months[ym].members).recurring);
+      const memData = sortedMonths.map(ym => summarizeMonth(store.months[ym].members).count);
 
-      const ctxTrend = document.getElementById('trendChart').getContext('2d');
       if (trendChartInstance) trendChartInstance.destroy();
-      trendChartInstance = new Chart(ctxTrend, {
-        type: 'bar',
+      trendChartInstance = new Chart(document.getElementById('trendChart'), {
+        type: 'line',
         data: {
           labels,
           datasets: [
             {
-              label: 'Monatseinnahmen (€)',
-              data: revenues,
-              backgroundColor: 'rgba(37, 99, 235, 0.8)',
-              borderRadius: 8,
-              yAxisID: 'y',
-              order: 2
+              label: 'Einnahmen (€)',
+              data: revData,
+              borderColor: '#38bdf8',
+              backgroundColor: 'rgba(56,189,248,0.15)',
+              tension: 0.25,
+              yAxisID: 'y'
             },
             {
               label: 'Mitglieder',
-              data: memberCounts,
-              type: 'line',
-              borderColor: '#10b981',
-              backgroundColor: '#10b981',
-              borderWidth: 2.5,
-              tension: 0.3,
-              pointRadius: 4,
-              yAxisID: 'y1',
-              order: 1
+              data: memData,
+              borderColor: '#22c55e',
+              backgroundColor: 'rgba(34,197,94,0.15)',
+              tension: 0.25,
+              yAxisID: 'y1'
             }
           ]
         },
         options: {
           responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => ctx.dataset.yAxisID === 'y'
-                  ? ` Einnahmen: ${formatEUR(ctx.parsed.y)}`
-                  : ` Mitglieder: ${ctx.parsed.y}`
-              }
-            }
-          },
+          plugins: { legend: { labels: { color: '#f8fafc' } } },
           scales: {
-            y: {
-              type: 'linear',
-              position: 'left',
-              beginAtZero: true,
-              ticks: { callback: v => v + ' €', font: { size: 11 } },
-              grid: { color: '#f1f5f9' }
-            },
-            y1: {
-              type: 'linear',
-              position: 'right',
-              beginAtZero: false,
-              grid: { drawOnChartArea: false },
-              ticks: { precision: 0, font: { size: 11 } }
-            },
-            x: {
-              grid: { display: false },
-              ticks: { font: { size: 11 } }
-            }
+            x: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } },
+            y: { type: 'linear', position: 'left', ticks: { color: '#38bdf8' }, grid: { color: '#334155' } },
+            y1: { type: 'linear', position: 'right', ticks: { color: '#22c55e' }, grid: { drawOnChartArea: false } }
           }
         }
       });
 
-      // 2. Group Doughnut Chart
-      const groupEntries = Object.entries(activeAnalysis.byGroup).sort((a, b) => b[1].count - a[1].count);
-      const mode = document.getElementById('groupChartMode').value;
-      const gLabels = groupEntries.map(([k]) => k);
-      const gData = groupEntries.map(([, v]) => mode === 'revenue' ? Math.round(v.revenue * 100) / 100 : v.count);
-      const palette = ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#64748b', '#06b6d4'];
-
-      const ctxGroup = document.getElementById('groupChart').getContext('2d');
+      const groupLabels = Object.keys(currSum.groups);
+      const groupValues = Object.values(currSum.groups);
       if (groupChartInstance) groupChartInstance.destroy();
-      groupChartInstance = new Chart(ctxGroup, {
+      groupChartInstance = new Chart(document.getElementById('groupChart'), {
         type: 'doughnut',
         data: {
-          labels: gLabels,
+          labels: groupLabels,
           datasets: [{
-            data: gData,
-            backgroundColor: palette.slice(0, gLabels.length),
-            borderWidth: 2,
-            borderColor: '#ffffff'
+            data: groupValues,
+            backgroundColor: ['#38bdf8', '#22c55e', '#f59e0b', '#a855f7', '#ef4444', '#14b8a6']
           }]
         },
         options: {
           responsive: true,
-          maintainAspectRatio: false,
-          cutout: '62%',
-          plugins: {
-            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => mode === 'revenue'
-                  ? ` ${ctx.label}: ${formatEUR(ctx.parsed)}`
-                  : ` ${ctx.label}: ${ctx.parsed} Mitglieder`
-              }
-            }
-          }
+          plugins: { legend: { position: 'bottom', labels: { color: '#f8fafc' } } }
         }
       });
     }
 
-    function renderDetailSection(a) {
-      document.getElementById('tabCountAdded').textContent = a.added.length;
-      document.getElementById('tabCountRemoved').textContent = a.removed.length;
-      document.getElementById('tabCountChanged').textContent = a.changed.length;
-      document.getElementById('tabCountIssues').textContent = a.issues.length;
+    window.deleteMonth = function(ym) {
+      if (!confirm(`Monat ${formatMonth(ym)} wirklich löschen?`)) return;
+      delete store.months[ym];
+      saveStore();
+      render();
+      setStatus(`Monat ${formatMonth(ym)} gelöscht.`, '');
+    };
 
-      // Tab Styling
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        const isCurrent = btn.dataset.tab === appState.activeTab;
-        btn.className = isCurrent
-          ? 'tab-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition bg-blue-600 text-white'
-          : 'tab-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition bg-slate-100 text-slate-700 hover:bg-slate-200';
+    viewMonthSelect.addEventListener('change', (e) => render(e.target.value));
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTab = btn.dataset.tab;
+        render(viewMonthSelect.value);
       });
+    });
 
-      // Gruppen-Filter Optionen
-      const filterSelect = document.getElementById('groupFilterSelect');
-      const currentFilter = filterSelect.value;
-      const groups = Object.keys(a.byGroup).sort();
-      filterSelect.innerHTML = '<option value="">Alle Ebenen</option>' +
-        groups.map(g => `<option value="${escapeHtml(g)}" ${g === currentFilter ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('');
+    // JSON Backup Export
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mitglieder_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
 
-      const query = document.getElementById('detailSearchInput').value.trim().toLowerCase();
-      const thead = document.getElementById('detailTableHead');
-      const tbody = document.getElementById('detailTableBody');
-      const emptyMsg = document.getElementById('detailEmptyMessage');
-
-      let list = [];
-      if (appState.activeTab === 'added') list = a.added;
-      else if (appState.activeTab === 'removed') list = a.removed;
-      else if (appState.activeTab === 'changed') list = a.changed;
-      else list = a.issues;
-
-      // Filtern
-      list = list.filter(m => {
-        if (currentFilter && m.ebene !== currentFilter) return false;
-        if (query) {
-          const hay = `${m.vorname} ${m.nachname} ${m.notiz} ${m.ebene}`.toLowerCase();
-          return hay.includes(query);
-        }
-        return true;
-      });
-
-      if (appState.activeTab === 'changed') {
-        thead.innerHTML = `<tr>
-          <th class="px-4 py-3 font-semibold">Name</th>
-          <th class="px-4 py-3 font-semibold">Ebene 1</th>
-          <th class="px-4 py-3 font-semibold text-right">Vorher</th>
-          <th class="px-4 py-3 font-semibold text-right">Nachher</th>
-          <th class="px-4 py-3 font-semibold text-right">Differenz</th>
-          <th class="px-4 py-3 font-semibold">Notiz</th>
-        </tr>`;
-        tbody.innerHTML = list.map(m => `
-          <tr class="hover:bg-slate-50">
-            <td class="px-4 py-2.5 font-medium text-slate-900 whitespace-nowrap">${escapeHtml(m.vorname)} ${escapeHtml(m.nachname)}</td>
-            <td class="px-4 py-2.5 text-xs text-slate-600">${escapeHtml(m.ebene)}</td>
-            <td class="px-4 py-2.5 text-right text-slate-500">${formatEUR(m.oldFee)}</td>
-            <td class="px-4 py-2.5 text-right font-semibold text-slate-900">${formatEUR(m.newFee)}</td>
-            <td class="px-4 py-2.5 text-right font-bold ${m.diff > 0 ? 'text-emerald-600' : 'text-rose-600'}">${m.diff > 0 ? '+' : ''}${formatEUR(m.diff)}</td>
-            <td class="px-4 py-2.5 text-xs text-slate-500 max-w-xs truncate">${escapeHtml(m.notiz || '–')}</td>
-          </tr>
-        `).join('');
-      } else {
-        thead.innerHTML = `<tr>
-          <th class="px-4 py-3 font-semibold">Name</th>
-          <th class="px-4 py-3 font-semibold">Ebene 1</th>
-          <th class="px-4 py-3 font-semibold text-right">Monatsbeitrag</th>
-          <th class="px-4 py-3 font-semibold text-right">Einmalig</th>
-          <th class="px-4 py-3 font-semibold">Hinweis / Notiz</th>
-        </tr>`;
-        tbody.innerHTML = list.map(m => {
-          const badges = [];
-          if (m.isDuplicate) badges.push('<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold mr-1">Duplikat</span>');
-          if (getMemberMonthlyFee(m) <= 0) badges.push('<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 font-bold mr-1">Ohne Beitrag</span>');
-          if (m.beginnerFee > 0) badges.push('<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold mr-1">Anfängerkurs</span>');
-          return `
-            <tr class="hover:bg-slate-50">
-              <td class="px-4 py-2.5 font-medium text-slate-900 whitespace-nowrap">${escapeHtml(m.vorname)} ${escapeHtml(m.nachname)}</td>
-              <td class="px-4 py-2.5 text-xs text-slate-600">${escapeHtml(m.ebene)}</td>
-              <td class="px-4 py-2.5 text-right font-semibold text-slate-800 whitespace-nowrap">${formatEUR(getMemberMonthlyFee(m))}</td>
-              <td class="px-4 py-2.5 text-right text-slate-500 whitespace-nowrap">${m.oneTimeFee > 0 ? formatEUR(m.oneTimeFee) : '–'}</td>
-              <td class="px-4 py-2.5 text-xs text-slate-500">${badges.join('')}${escapeHtml(m.notiz || (badges.length ? '' : '–'))}</td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      emptyMsg.classList.toggle('hidden', list.length > 0);
-    }
-
-    // =========================================================
-    // 7. DATEI-UPLOAD & EXPORT
-    // =========================================================
-    async function handleExcelFile(file) {
+    // JSON Backup Import
+    document.getElementById('importInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
       if (!file) return;
-      const monthKey = document.getElementById('uploadMonthInput').value;
-      if (!monthKey) {
-        showToast('Bitte zuerst einen Ziel-Monat auswählen.', 'error');
-        return;
-      }
-
-      const overwriteDirect = document.getElementById('overwriteCheckbox').checked;
-      if (appState.months[monthKey] && !overwriteDirect) {
-        const ok = await showConfirm(
-          'Monat überschreiben?',
-          `Für ${formatMonthLabel(monthKey)} sind bereits Daten gespeichert. Möchtest du diesen Stand durch "${file.name}" ersetzen?`
-        );
-        if (!ok) return;
-      }
-
-      try {
-        const data = await file.arrayBuffer();
-        const workbook = XLSX.read(data, { type: 'array' });
-        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
-
-        if (!rows.length) {
-          showToast('Die Excel-Datei scheint leer zu sein.', 'error');
-          return;
-        }
-
-        const members = processExcelRows(rows);
-        if (!members.length) {
-          showToast('Keine gültigen Mitgliederzeilen gefunden (Spalten Vorname/Nachname prüfen).', 'error');
-          return;
-        }
-
-        appState.months[monthKey] = {
-          month: monthKey,
-          uploadedAt: new Date().toISOString(),
-          fileName: file.name,
-          members
-        };
-        appState.activeMonth = monthKey;
-        saveState();
-        document.getElementById('uploadSection').classList.add('hidden');
-        renderAll();
-        showToast(`${members.length} Mitglieder für ${formatMonthLabel(monthKey)} erfolgreich eingelesen!`);
-      } catch (err) {
-        console.error(err);
-        showToast('Fehler beim Lesen der Excel-Datei: ' + err.message, 'error');
-      } finally {
-        document.getElementById('excelFileInput').value = '';
-      }
-    }
-
-    function exportJsonBackup() {
-      if (!getSortedMonths().length) {
-        showToast('Keine Daten zum Exportieren vorhanden.', 'warning');
-        return;
-      }
-      const blob = new Blob([JSON.stringify(appState.months, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `top-fighter-mitglieder-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('JSON-Backup wurde heruntergeladen.');
-    }
-
-    function exportComparisonCsv() {
-      const sorted = getSortedMonths();
-      if (!sorted.length) return;
-      const header = ['Monat', 'Mitglieder', 'Zugänge', 'Abgänge', 'Netto', 'Monatseinnahmen EUR', 'Delta EUR', 'Delta %', 'Einmalgebühren EUR', 'Ohne Beitrag'];
-      const lines = [header.join(';')];
-      for (const m of sorted) {
-        const a = analyzeMonth(m);
-        lines.push([
-          formatMonthLabel(m),
-          a.count,
-          a.prevKey ? a.added.length : '',
-          a.prevKey ? a.removed.length : '',
-          a.deltaMembers !== null ? a.deltaMembers : '',
-          a.totalRevenue.toFixed(2).replace('.', ','),
-          a.deltaRev !== null ? a.deltaRev.toFixed(2).replace('.', ',') : '',
-          a.deltaRevPct !== null ? a.deltaRevPct.toFixed(1).replace('.', ',') : '',
-          a.totalOneTime.toFixed(2).replace('.', ','),
-          a.noFeeCount
-        ].join(';'));
-      }
-      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `mitglieder-monatsvergleich.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('CSV-Tabelle wurde exportiert.');
-    }
-
-    function loadDemoData() {
-      const makeMember = (v, n, e, fee, oneTime = 0, beg = 0, notiz = '', geb = '2000-01-01') => ({
-        key: buildMemberKey(v, n, geb),
-        baseKey: buildMemberKey(v, n, geb),
-        vorname: v, nachname: n, alter: '', geburtstag: geb,
-        notiz, ebene: e, regularFee: fee, beginnerFee: beg, oneTimeFee: oneTime,
-        feeRaw: '', isDuplicate: false
-      });
-
-      const base = [
-        makeMember('Lukas', 'Müller', 'Erwachsene', 59),
-        makeMember('Anna', 'Schmidt', 'Frauen', 54),
-        makeMember('Max', 'Weber', 'Kinder', 39),
-        makeMember('Sophia', 'Becker', 'Kinder', 39),
-        makeMember('Jonas', 'Fischer', 'Erwachsene', 59),
-        makeMember('Mia', 'Wagner', 'Frauen', 54),
-        makeMember('Leon', 'Hoffmann', 'Kinder', 39),
-        makeMember('Emma', 'Schulz', 'Kinder', 0, 0, 0, 'Geschwisterkind / Offen')
-      ];
-
-      const month1 = base;
-      const month2 = [
-        ...base.filter(m => m.vorname !== 'Leon'), // 1 Abgang
-        makeMember('Noah', 'Richter', 'Erwachsene', 59, 30, 0, 'Neu im Oktober', '1995-05-12'),
-        makeMember('Lena', 'Klein', 'Frauen', 0, 0, 49, 'Anfängerkurs', '1998-03-20'),
-        makeMember('Paul', 'Wolf', 'Kinder', 39, 30, 0, '', '2016-07-08')
-      ];
-      const month3 = [
-        ...month2.map(m => m.vorname === 'Lena' ? { ...m, regularFee: 54, beginnerFee: 0, notiz: 'Wechsel auf regulär' } : m),
-        makeMember('Ben', 'Schröder', 'Erwachsene', 59, 30, 0, 'Probetraining top', '1992-11-02'),
-        makeMember('Ella', 'Neumann', 'Kinder', 39, 30, 0, '', '2017-04-15')
-      ];
-
-      appState.months = {
-        '2026-10': { month: '2026-10', uploadedAt: new Date().toISOString(), fileName: 'Demo_2026-10.xlsx', members: month1 },
-        '2026-11': { month: '2026-11', uploadedAt: new Date().toISOString(), fileName: 'Demo_2026-11.xlsx', members: month2 },
-        '2026-12': { month: '2026-12', uploadedAt: new Date().toISOString(), fileName: 'Demo_2026-12.xlsx', members: month3 }
-      };
-      appState.activeMonth = '2026-12';
-      saveState();
-      renderAll();
-      showToast('Demo-Daten für 3 Monate geladen!');
-    }
-
-    // =========================================================
-    // 8. EVENT LISTENERS & INIT
-    // =========================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      // Standard-Zielmonat auf aktuellen Monat setzen
-      const now = new Date();
-      const currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-      document.getElementById('uploadMonthInput').value = currentYM;
-
-      loadState();
-      renderAll();
-
-      // Upload Panel Toggle
-      const uploadSection = document.getElementById('uploadSection');
-      document.getElementById('toggleUploadBtn').addEventListener('click', () => {
-        uploadSection.classList.toggle('hidden');
-      });
-      document.getElementById('emptyUploadBtn').addEventListener('click', () => {
-        uploadSection.classList.remove('hidden');
-        uploadSection.scrollIntoView({ behavior: 'smooth' });
-      });
-      document.getElementById('closeUploadBtn').addEventListener('click', () => {
-        uploadSection.classList.add('hidden');
-      });
-
-      // Demo Button
-      document.getElementById('loadDemoBtn').addEventListener('click', loadDemoData);
-
-      // Drag & Drop Zone
-      const dropZone = document.getElementById('dropZone');
-      const fileInput = document.getElementById('excelFileInput');
-      dropZone.addEventListener('click', () => fileInput.click());
-      fileInput.addEventListener('change', (e) => handleExcelFile(e.target.files[0]));
-      dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drop-active'); });
-      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drop-active'));
-      dropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dropZone.classList.remove('drop-active');
-        handleExcelFile(e.dataTransfer.files[0]);
-      });
-
-      // Anfängerkurs Toggle
-      document.getElementById('includeBeginnerToggle').addEventListener('change', (e) => {
-        appState.includeBeginner = e.target.checked;
-        saveState();
-        renderAll();
-      });
-
-      // Monatsauswahl
-      document.getElementById('activeMonthSelect').addEventListener('change', (e) => {
-        selectMonth(e.target.value);
-      });
-
-      // Monat löschen
-      document.getElementById('deleteMonthBtn').addEventListener('click', async () => {
-        if (!appState.activeMonth) return;
-        const ok = await showConfirm(
-          'Monat löschen?',
-          `Möchtest du die gespeicherten Daten für ${formatMonthLabel(appState.activeMonth)} wirklich entfernen?`
-        );
-        if (!ok) return;
-        delete appState.months[appState.activeMonth];
-        const sorted = getSortedMonths();
-        appState.activeMonth = sorted.length ? sorted[sorted.length - 1] : null;
-        saveState();
-        renderAll();
-        showToast('Monat wurde gelöscht.');
-      });
-
-      // Backup Export & Import
-      document.getElementById('exportJsonBtn').addEventListener('click', exportJsonBackup);
-      document.getElementById('importJsonInput').addEventListener('change', async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
         try {
-          const text = await file.text();
-          const imported = JSON.parse(text);
-          if (typeof imported !== 'object' || imported === null) throw new Error('Ungültiges Format');
-          appState.months = { ...appState.months, ...imported };
-          const sorted = getSortedMonths();
-          appState.activeMonth = sorted.length ? sorted[sorted.length - 1] : null;
-          saveState();
-          renderAll();
-          showToast('JSON-Backup erfolgreich importiert!');
+          const parsed = JSON.parse(evt.target.result);
+          if (!parsed || typeof parsed.months !== 'object') {
+            throw new Error('Ungültiges Backup-Format.');
+          }
+          store = parsed;
+          saveStore();
+          render();
+          setStatus('Backup erfolgreich geladen.', 'ok');
         } catch (err) {
-          showToast('Fehler beim Importieren der JSON-Datei.', 'error');
+          setStatus(`Backup-Fehler: ${err.message}`, 'err');
         } finally {
           e.target.value = '';
         }
-      });
-
-      // CSV Export
-      document.getElementById('exportCsvBtn').addEventListener('click', exportComparisonCsv);
-
-      // Diagramm-Modus
-      document.getElementById('groupChartMode').addEventListener('change', () => renderAll());
-
-      // Tabs
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          appState.activeTab = btn.dataset.tab;
-          renderDetailSection(analyzeMonth(appState.activeMonth));
-        });
-      });
-
-      // Filter & Suche
-      document.getElementById('groupFilterSelect').addEventListener('change', () => {
-        renderDetailSection(analyzeMonth(appState.activeMonth));
-      });
-      document.getElementById('detailSearchInput').addEventListener('input', () => {
-        renderDetailSection(analyzeMonth(appState.activeMonth));
-      });
+      };
+      reader.readAsText(file);
     });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (!confirm('Alle gespeicherten Monate unwiderruflich löschen?')) return;
+      store = { months: {} };
+      saveStore();
+      render();
+      setStatus('Alle Daten wurden gelöscht.', '');
+    });
+
+    render();
   </script>
 </body>
 </html>
