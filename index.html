@@ -192,7 +192,7 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 16px;
       margin-bottom: 20px;
     }
@@ -230,6 +230,17 @@
 
     .kpi-value { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
     .kpi-sub { font-size: 0.83rem; margin-top: 6px; color: var(--muted); }
+    .kpi-meta {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 0.79rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+    .kpi-meta strong { color: var(--text); font-weight: 600; }
 
     .pos { color: var(--green); }
     .neg { color: var(--red); }
@@ -292,6 +303,7 @@
     .badge-left { background: rgba(239,68,68,0.18); color: var(--red); }
     .badge-chg { background: rgba(245,158,11,0.18); color: var(--amber); }
     .badge-info { background: rgba(56,189,248,0.18); color: var(--accent); }
+    .badge-honor { background: rgba(168,85,247,0.18); color: #c084fc; }
 
     .page { display: none; animation: fadeSlide 0.22s ease; }
     .page.active { display: block; }
@@ -382,11 +394,13 @@
           <div class="kpi-label">Mitglieder gesamt</div>
           <div class="kpi-value" id="kpiMembers">0</div>
           <div class="kpi-sub" id="kpiMembersDelta">—</div>
+          <div class="kpi-meta" id="kpiMembersMeta"></div>
         </div>
         <div class="card">
           <div class="kpi-label">Monatl. Gesamteinnahmen</div>
           <div class="kpi-value" id="kpiRevenue">0 €</div>
           <div class="kpi-sub" id="kpiRevenueDelta">—</div>
+          <div class="kpi-meta" id="kpiRevenueMeta"></div>
         </div>
         <div class="card">
           <div class="kpi-label">Neuzugänge / Abgänge</div>
@@ -394,9 +408,9 @@
           <div class="kpi-sub" id="kpiChurnSub">Im Vergleich zum Vormonat</div>
         </div>
         <div class="card">
-          <div class="kpi-label">Ohne Monatsbeitrag</div>
-          <div class="kpi-value" id="kpiNoFee">0</div>
-          <div class="kpi-sub" id="kpiExcluded">Ausgeschlossen (Info): 0 €</div>
+          <div class="kpi-label">Ehrenmitglieder / Trainer</div>
+          <div class="kpi-value" id="kpiHonor">0</div>
+          <div class="kpi-sub" id="kpiExcluded">Anfängerkurs separat: 0 Pers.</div>
         </div>
       </section>
 
@@ -423,12 +437,13 @@
       </div>
 
       <div class="card">
-        <h2>Änderungsdetails zum Vormonat</h2>
+        <h2>Änderungsdetails &amp; Sonderlisten</h2>
         <div class="tabs">
           <button class="tab-btn active" data-tab="new">Neuzugänge (<span id="cntNew">0</span>)</button>
           <button class="tab-btn" data-tab="left">Abgänge / Kündigungen (<span id="cntLeft">0</span>)</button>
           <button class="tab-btn" data-tab="changed">Beitragsänderungen (<span id="cntChanged">0</span>)</button>
-          <button class="tab-btn" data-tab="nofee">Ohne Monatsbeitrag (<span id="cntNoFee">0</span>)</button>
+          <button class="tab-btn" data-tab="anfaenger">Anfängerkurs (<span id="cntAnfaenger">0</span>)</button>
+          <button class="tab-btn" data-tab="honor">Ehrenmitglieder / Trainer (<span id="cntHonor">0</span>)</button>
         </div>
         <div class="table-wrap">
           <table id="detailTable">
@@ -437,7 +452,7 @@
                 <th>Name</th>
                 <th>Gruppe</th>
                 <th>Status / Detail</th>
-                <th class="num">Monatsbeitrag</th>
+                <th class="num">Betrag</th>
                 <th>Notiz</th>
               </tr>
             </thead>
@@ -507,8 +522,8 @@
           <select id="feeFilter" class="filter-select">
             <option value="">Alle Beitragsarten</option>
             <option value="recurring">Mit Monatsbeitrag</option>
-            <option value="none">Ohne Monatsbeitrag</option>
-            <option value="anfaenger">Nur mit Anfängerkurs</option>
+            <option value="anfaenger">Anfängerkurs</option>
+            <option value="honor">Ehrenmitglieder / Trainer</option>
             <option value="onetime">Mit Aufnahmegebühr</option>
           </select>
         </div>
@@ -541,11 +556,11 @@
       <p>Speichere und lade deine Monatsdaten direkt über dein GitHub-Repository, damit du sie von überall abrufen kannst. Zugangsdaten bleiben nur lokal in diesem Browser.</p>
       <div class="form-group">
         <label for="ghOwner">GitHub Benutzer / Org (Owner)</label>
-        <input type="text" id="ghOwner" placeholder="z. B. halimbrandt" />
+        <input type="text" id="ghOwner" placeholder="z. B. abu-omar23" />
       </div>
       <div class="form-group">
         <label for="ghRepo">Repository-Name</label>
-        <input type="text" id="ghRepo" placeholder="z. B. mitglieder-analyse" />
+        <input type="text" id="ghRepo" placeholder="z. B. Analyse" />
       </div>
       <div class="form-group" style="display:grid;grid-template-columns:1fr 2fr;gap:10px;">
         <div>
@@ -571,7 +586,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tf_kehl_mitglieder_analyse_v3';
+    const STORAGE_KEY = 'tf_kehl_mitglieder_analyse_v4';
     const GH_CONFIG_KEY = 'tf_kehl_gh_config_v1';
 
     let store = loadStore();
@@ -592,7 +607,9 @@
 
     function loadStore() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tf_kehl_mitglieder_analyse_v2');
+        const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('tf_kehl_mitglieder_analyse_v3')
+          || localStorage.getItem('tf_kehl_mitglieder_analyse_v2');
         return raw ? JSON.parse(raw) : { months: {} };
       } catch {
         return { months: {} };
@@ -632,6 +649,14 @@
       return normalizeStr(val);
     }
 
+    function isAnfaengerMember(m) {
+      return (m.anfaenger || 0) > 0 || (m.rawBeitrag || '').toLowerCase().includes('anfänger') || (m.rawBeitrag || '').toLowerCase().includes('anfanger');
+    }
+
+    function isHonorMember(m) {
+      return !(m.monthly > 0) && !isAnfaengerMember(m);
+    }
+
     // Doppelte Monatsbeiträge NICHT summieren, außer Kombination mit +15,00 €
     // Anfängerkurs & einmalige Aufnahmegebühr werden NICHT zu den Monatsbeiträgen gezählt
     function parseFeeCell(val) {
@@ -666,7 +691,6 @@
         if (hasFifteen) {
           monthly = monthlyList.reduce((acc, v) => acc + v, 0);
         } else {
-          // Doppelte Monatsbeiträge ohne +15 nicht summieren (nur den höchsten / ersten einmal zählen)
           monthly = Math.max(...monthlyList);
         }
       }
@@ -797,16 +821,22 @@
     }
 
     function summarizeMonth(members) {
-      let monthly = 0, anfaenger = 0, anfaengerCnt = 0, oneTime = 0, oneTimeCnt = 0, noFee = 0, paying = 0;
+      let monthly = 0, anfaenger = 0, anfaengerCnt = 0, oneTime = 0, oneTimeCnt = 0, honorCnt = 0, paying = 0;
       const groups = {}, groupRev = {}, ages = [];
 
       for (const m of members) {
         const fee = m.monthly || 0;
+        const isAnf = isAnfaengerMember(m);
         monthly += fee;
-        if (fee > 0) paying++;
-        else noFee++;
 
-        if ((m.anfaenger || 0) > 0) { anfaenger += m.anfaenger; anfaengerCnt++; }
+        if (fee > 0) paying++;
+        if (isAnf) {
+          anfaenger += (m.anfaenger || 0);
+          anfaengerCnt++;
+        } else if (fee === 0) {
+          honorCnt++;
+        }
+
         if ((m.oneTime || 0) > 0) { oneTime += m.oneTime; oneTimeCnt++; }
 
         const g = m.ebene1 || '-';
@@ -815,7 +845,7 @@
         if (m.alter !== null && !isNaN(m.alter)) ages.push(m.alter);
       }
 
-      return { count: members.length, monthly, anfaenger, anfaengerCnt, oneTime, oneTimeCnt, noFee, paying, groups, groupRev, ages };
+      return { count: members.length, monthly, anfaenger, anfaengerCnt, oneTime, oneTimeCnt, honorCnt, paying, groups, groupRev, ages };
     }
 
     function switchPage(pageId) {
@@ -860,6 +890,10 @@
       const prevSum = prevMembers ? summarizeMonth(prevMembers) : null;
       const diff = computeDiff(currMembers, prevMembers);
 
+      const avgFee = currSum.paying > 0 ? currSum.monthly / currSum.paying : 0;
+      const avgAge = currSum.ages.length ? currSum.ages.reduce((a, b) => a + b, 0) / currSum.ages.length : null;
+
+      // KPI: Mitglieder gesamt + Zusatzdaten
       document.getElementById('kpiMembers').textContent = currSum.count;
       const memDeltaEl = document.getElementById('kpiMembersDelta');
       if (prevSum) {
@@ -869,7 +903,13 @@
       } else {
         memDeltaEl.textContent = 'Basis-Monat';
       }
+      document.getElementById('kpiMembersMeta').innerHTML = `
+        <span>Zahlend: <strong>${currSum.paying}</strong></span>
+        <span>Ø Alter: <strong>${avgAge !== null ? avgAge.toFixed(1) + ' J.' : '—'}</strong></span>
+        <span>Anfängerkurs: <strong>${currSum.anfaengerCnt}</strong></span>
+      `;
 
+      // KPI: Monatl. Gesamteinnahmen
       document.getElementById('kpiRevenue').textContent = formatEur(currSum.monthly);
       const revDeltaEl = document.getElementById('kpiRevenueDelta');
       if (prevSum) {
@@ -880,11 +920,16 @@
       } else {
         revDeltaEl.textContent = 'Nur wiederkehrende Monatsbeiträge';
       }
+      document.getElementById('kpiRevenueMeta').innerHTML = `
+        <span>Ø Beitrag: <strong>${formatEur(avgFee)}</strong></span>
+        <span>Einmalgeb.: <strong>${formatEur(currSum.oneTime)}</strong></span>
+      `;
 
       document.getElementById('kpiChurn').textContent = `${diff.newMembers.length} / ${diff.leftMembers.length}`;
       document.getElementById('kpiChurnSub').textContent = prevYm ? `Beitragsänderungen: ${diff.changedMembers.length}` : 'Vergleich ab 2. Monat';
-      document.getElementById('kpiNoFee').textContent = currSum.noFee;
-      document.getElementById('kpiExcluded').textContent = `Info (nicht gezählt): ${formatEur(currSum.anfaenger + currSum.oneTime)}`;
+
+      document.getElementById('kpiHonor').textContent = currSum.honorCnt;
+      document.getElementById('kpiExcluded').textContent = `Anfängerkurs separat: ${currSum.anfaengerCnt} Pers. (${formatEur(currSum.anfaenger)})`;
 
       const tbodyHist = document.querySelector('#historyTable tbody');
       tbodyHist.innerHTML = '';
@@ -914,19 +959,21 @@
         tbodyHist.appendChild(tr);
       });
 
-      const noFeeMembers = currMembers.filter(m => !m.monthly || m.monthly === 0);
+      const anfaengerMembers = currMembers.filter(m => isAnfaengerMember(m));
+      const honorMembers = currMembers.filter(m => isHonorMember(m));
+
       document.getElementById('cntNew').textContent = diff.newMembers.length;
       document.getElementById('cntLeft').textContent = diff.leftMembers.length;
       document.getElementById('cntChanged').textContent = diff.changedMembers.length;
-      document.getElementById('cntNoFee').textContent = noFeeMembers.length;
-      renderDetailTable(diff, noFeeMembers);
+      document.getElementById('cntAnfaenger').textContent = anfaengerMembers.length;
+      document.getElementById('cntHonor').textContent = honorMembers.length;
+      renderDetailTable(diff, anfaengerMembers, honorMembers);
 
-      const avgFee = currSum.paying > 0 ? currSum.monthly / currSum.paying : 0;
+      // Dashboard KPIs
       document.getElementById('dkpiAvgFee').textContent = formatEur(avgFee);
       document.getElementById('dkpiPayingCount').textContent = `${currSum.paying} zahlende Mitglieder`;
 
-      if (currSum.ages.length) {
-        const avgAge = currSum.ages.reduce((a, b) => a + b, 0) / currSum.ages.length;
+      if (avgAge !== null) {
         document.getElementById('dkpiAvgAge').textContent = `${avgAge.toFixed(1)} J.`;
         document.getElementById('dkpiAgeRange').textContent = `Spanne: ${Math.min(...currSum.ages)} – ${Math.max(...currSum.ages)} Jahre`;
       } else {
@@ -935,7 +982,7 @@
       }
 
       document.getElementById('dkpiAnfaenger').textContent = formatEur(currSum.anfaenger);
-      document.getElementById('dkpiAnfaengerCnt').textContent = `${currSum.anfaengerCnt} Einträge`;
+      document.getElementById('dkpiAnfaengerCnt').textContent = `${currSum.anfaengerCnt} Teilnehmer`;
       document.getElementById('dkpiOneTime').textContent = formatEur(currSum.oneTime);
       document.getElementById('dkpiOneTimeCnt').textContent = `${currSum.oneTimeCnt} Einträge`;
 
@@ -944,15 +991,22 @@
       renderMembersTable(currMembers);
     }
 
-    function renderDetailTable(diff, noFeeMembers) {
+    function renderDetailTable(diff, anfaengerMembers, honorMembers) {
       const tbody = document.querySelector('#detailTable tbody');
       tbody.innerHTML = '';
 
       let list = [];
-      if (activeTab === 'new') list = diff.newMembers.map(m => ({ ...m, badge: '<span class="badge badge-new">Neu</span>' }));
-      else if (activeTab === 'left') list = diff.leftMembers.map(m => ({ ...m, badge: '<span class="badge badge-left">Abgang</span>' }));
-      else if (activeTab === 'changed') list = diff.changedMembers.map(m => ({ ...m, badge: `<span class="badge badge-chg">${formatEur(m.oldMonthly)} → ${formatEur(m.monthly)}</span>` }));
-      else list = noFeeMembers.map(m => ({ ...m, badge: '<span class="badge badge-chg">Kein Monatsbeitrag</span>' }));
+      if (activeTab === 'new') {
+        list = diff.newMembers.map(m => ({ ...m, badge: '<span class="badge badge-new">Neu</span>', amount: m.monthly }));
+      } else if (activeTab === 'left') {
+        list = diff.leftMembers.map(m => ({ ...m, badge: '<span class="badge badge-left">Abgang</span>', amount: m.monthly }));
+      } else if (activeTab === 'changed') {
+        list = diff.changedMembers.map(m => ({ ...m, badge: `<span class="badge badge-chg">${formatEur(m.oldMonthly)} → ${formatEur(m.monthly)}</span>`, amount: m.monthly }));
+      } else if (activeTab === 'anfaenger') {
+        list = anfaengerMembers.map(m => ({ ...m, badge: '<span class="badge badge-info">Anfängerkurs</span>', amount: m.anfaenger || m.monthly }));
+      } else {
+        list = honorMembers.map(m => ({ ...m, badge: '<span class="badge badge-honor">Ehrenmitglied / Trainer</span>', amount: 0 }));
+      }
 
       if (!list.length) {
         tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Keine Einträge in dieser Kategorie.</td></tr>`;
@@ -965,7 +1019,7 @@
           <td>${m.name}</td>
           <td>${m.ebene1}</td>
           <td>${m.badge}</td>
-          <td class="num">${formatEur(m.monthly)}</td>
+          <td class="num">${m.amount > 0 ? formatEur(m.amount) : '—'}</td>
           <td style="color:var(--muted);font-size:0.82rem;">${m.notiz && m.notiz !== '-' ? m.notiz : ''}</td>
         `;
         tbody.appendChild(tr);
@@ -993,8 +1047,8 @@
       const filtered = members.filter(m => {
         if (gFilter && m.ebene1 !== gFilter) return false;
         if (fFilter === 'recurring' && !(m.monthly > 0)) return false;
-        if (fFilter === 'none' && (m.monthly > 0)) return false;
-        if (fFilter === 'anfaenger' && !(m.anfaenger > 0)) return false;
+        if (fFilter === 'anfaenger' && !isAnfaengerMember(m)) return false;
+        if (fFilter === 'honor' && !isHonorMember(m)) return false;
         if (fFilter === 'onetime' && !(m.oneTime > 0)) return false;
         if (q) {
           const hay = `${m.name} ${m.ebene1} ${m.geburtstag} ${m.rawBeitrag} ${m.notiz}`.toLowerCase();
@@ -1020,7 +1074,7 @@
           <td style="white-space:nowrap;">${m.geburtstag || '—'}</td>
           <td>${m.ebene1}</td>
           <td class="num">${m.monthly > 0 ? formatEur(m.monthly) : '<span style="color:var(--muted)">—</span>'}</td>
-          <td class="num">${m.anfaenger > 0 ? `<span class="badge badge-info">${formatEur(m.anfaenger)}</span>` : '—'}</td>
+          <td class="num">${isAnfaengerMember(m) ? `<span class="badge badge-info">${m.anfaenger > 0 ? formatEur(m.anfaenger) : 'Ja'}</span>` : '—'}</td>
           <td class="num">${m.oneTime > 0 ? `<span class="badge badge-chg">${formatEur(m.oneTime)}</span>` : '—'}</td>
           <td style="font-size:0.8rem;color:var(--muted);">${m.rawBeitrag || '—'}</td>
           <td style="font-size:0.8rem;color:var(--muted);">${m.notiz && m.notiz !== '-' ? m.notiz : ''}</td>
