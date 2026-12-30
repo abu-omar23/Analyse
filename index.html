@@ -114,6 +114,16 @@
     button.danger { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
     button.danger:hover { background: rgba(127, 29, 29, 0.45); border-color: var(--red); }
 
+    button.mini-btn {
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      border-radius: 7px;
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+    }
+    button.mini-btn:hover { background: rgba(56, 189, 248, 0.28); }
+
     input[type="file"] { display: none; }
 
     /* Navigation */
@@ -305,9 +315,9 @@
     }
     .kpi-meta strong { color: var(--text); font-weight: 600; }
 
-    .pos { color: var(--green); }
-    .neg { color: var(--red); }
-    .warn { color: var(--amber); }
+    .pos { color: var(--green); font-weight: 700; }
+    .neg { color: var(--red); font-weight: 700; }
+    .warn { color: var(--amber); font-weight: 700; }
 
     .grid-2 {
       display: grid;
@@ -340,13 +350,23 @@
     .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
 
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
     .tab-btn { padding: 6px 12px; font-size: 0.84rem; border-radius: 8px; }
     .tab-btn.active {
       background: var(--accent);
       color: #0b1120;
       border-color: var(--accent);
       font-weight: 700;
+    }
+
+    .tab-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
     }
 
     .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
@@ -513,6 +533,7 @@
           <button class="tab-btn" data-tab="anfaenger">Anfängerkurs (<span id="cntAnfaenger">0</span>)</button>
           <button class="tab-btn" data-tab="honor">Ehrenmitglieder / Trainer (<span id="cntHonor">0</span>)</button>
         </div>
+        <div class="tab-hint" id="detailHint"></div>
         <div class="table-wrap">
           <table id="detailTable">
             <thead>
@@ -522,6 +543,7 @@
                 <th>Status / Detail</th>
                 <th class="num">Betrag</th>
                 <th>Notiz</th>
+                <th class="num" id="detailActionCol" style="display:none;">Aktion</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -534,6 +556,11 @@
     <div id="page-dashboard" class="page">
       <section class="kpi-grid">
         <div class="card">
+          <div class="kpi-label">Zuwachs Monatsbeiträge (%)</div>
+          <div class="kpi-value" id="dkpiGrowthPct">—</div>
+          <div class="kpi-sub" id="dkpiGrowthAbs">Vergleich zum Vormonat</div>
+        </div>
+        <div class="card">
           <div class="kpi-label">Ø Monatsbeitrag (zahlend)</div>
           <div class="kpi-value" id="dkpiAvgFee">0 €</div>
           <div class="kpi-sub" id="dkpiPayingCount">0 zahlende Mitglieder</div>
@@ -544,14 +571,9 @@
           <div class="kpi-sub" id="dkpiAgeRange">—</div>
         </div>
         <div class="card">
-          <div class="kpi-label">Anfängerkurs (Info)</div>
+          <div class="kpi-label">Anfängerkurs / Aufnahme (Info)</div>
           <div class="kpi-value" id="dkpiAnfaenger">0 €</div>
-          <div class="kpi-sub" id="dkpiAnfaengerCnt">0 Einträge</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">Aufnahmegebühr (Info)</div>
-          <div class="kpi-value" id="dkpiOneTime">0 €</div>
-          <div class="kpi-sub" id="dkpiOneTimeCnt">0 Einträge</div>
+          <div class="kpi-sub" id="dkpiOneTimeInfo">Aufnahmegebühr: 0 €</div>
         </div>
       </section>
 
@@ -654,7 +676,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tf_kehl_mitglieder_analyse_v5';
+    const STORAGE_KEY = 'tf_kehl_mitglieder_analyse_v6';
     const GH_CONFIG_KEY = 'tf_kehl_gh_config_v1';
 
     let store = loadStore();
@@ -676,18 +698,52 @@
     function loadStore() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('tf_kehl_mitglieder_analyse_v5')
           || localStorage.getItem('tf_kehl_mitglieder_analyse_v4')
           || localStorage.getItem('tf_kehl_mitglieder_analyse_v3')
           || localStorage.getItem('tf_kehl_mitglieder_analyse_v2');
-        return raw ? JSON.parse(raw) : { months: {} };
+        const parsed = raw ? JSON.parse(raw) : { months: {}, overrides: {} };
+        if (!parsed.months) parsed.months = {};
+        if (!parsed.overrides) parsed.overrides = {};
+        return parsed;
       } catch {
-        return { months: {} };
+        return { months: {}, overrides: {} };
       }
     }
 
     function saveStore() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
     }
+
+    function getMonthOverrides(ym) {
+      if (!store.overrides) store.overrides = {};
+      if (!store.overrides[ym]) store.overrides[ym] = { forceAnfaenger: [] };
+      if (!Array.isArray(store.overrides[ym].forceAnfaenger)) store.overrides[ym].forceAnfaenger = [];
+      return store.overrides[ym];
+    }
+
+    function isManualAnfaenger(ym, memberId) {
+      return getMonthOverrides(ym).forceAnfaenger.includes(memberId);
+    }
+
+    window.toggleAnfaengerOverride = function(ym, memberId) {
+      const ov = getMonthOverrides(ym);
+      const idx = ov.forceAnfaenger.indexOf(memberId);
+      if (idx >= 0) {
+        ov.forceAnfaenger.splice(idx, 1);
+      } else {
+        ov.forceAnfaenger.push(memberId);
+      }
+      saveStore();
+      render(ym);
+    };
+
+    window.resetAnfaengerOverrides = function(ym) {
+      if (!store.overrides || !store.overrides[ym]) return;
+      store.overrides[ym].forceAnfaenger = [];
+      saveStore();
+      render(ym);
+    };
 
     function setStatus(msg, type = '') {
       statusMsg.textContent = msg;
@@ -724,17 +780,16 @@
       return g;
     }
 
-    function isAnfaengerMember(m) {
+    function isAnfaengerMember(m, ym = null) {
+      if (ym && isManualAnfaenger(ym, m.id)) return true;
       const low = (m.rawBeitrag || '').toLowerCase();
       return (m.anfaenger || 0) > 0 || low.includes('anfänger') || low.includes('anfanger');
     }
 
-    function isHonorMember(m) {
-      return !(m.monthly > 0) && !isAnfaengerMember(m);
+    function isHonorMember(m, ym = null) {
+      return !(m.monthly > 0) && !isAnfaengerMember(m, ym);
     }
 
-    // Doppelte Monatsbeiträge NICHT summieren, außer Kombination mit +15,00 €
-    // Anfängerkurs & einmalige Aufnahmegebühr werden NICHT zu den Monatsbeiträgen gezählt
     function parseFeeCell(val) {
       if (val === null || val === undefined || String(val).trim() === '') {
         return { monthly: 0, anfaenger: 0, oneTime: 0 };
@@ -894,13 +949,13 @@
       return { newMembers, leftMembers, changedMembers };
     }
 
-    function summarizeMonth(members) {
+    function summarizeMonth(members, ym = null) {
       let monthly = 0, anfaenger = 0, anfaengerCnt = 0, oneTime = 0, oneTimeCnt = 0, honorCnt = 0, paying = 0;
       const groups = {}, groupRev = {}, ages = [];
 
       for (const m of members) {
         const fee = m.monthly || 0;
-        const isAnf = isAnfaengerMember(m);
+        const isAnf = isAnfaengerMember(m, ym);
         monthly += fee;
 
         if (fee > 0) paying++;
@@ -960,8 +1015,8 @@
       const currMembers = store.months[currentYm].members.map(m => ({ ...m, ebene1: normalizeGroup(m.ebene1) }));
       const prevMembers = prevYm ? store.months[prevYm].members.map(m => ({ ...m, ebene1: normalizeGroup(m.ebene1) })) : null;
 
-      const currSum = summarizeMonth(currMembers);
-      const prevSum = prevMembers ? summarizeMonth(prevMembers) : null;
+      const currSum = summarizeMonth(currMembers, currentYm);
+      const prevSum = prevMembers ? summarizeMonth(prevMembers, prevYm) : null;
       const diff = computeDiff(currMembers, prevMembers);
 
       const avgFee = currSum.paying > 0 ? currSum.monthly / currSum.paying : 0;
@@ -1008,9 +1063,9 @@
       tbodyHist.innerHTML = '';
       sortedMonths.forEach((ym, i) => {
         const mList = store.months[ym].members;
-        const s = summarizeMonth(mList);
+        const s = summarizeMonth(mList, ym);
         const pList = i > 0 ? store.months[sortedMonths[i - 1]].members : null;
-        const pSum = pList ? summarizeMonth(pList) : null;
+        const pSum = pList ? summarizeMonth(pList, sortedMonths[i - 1]) : null;
         const dInfo = computeDiff(mList, pList);
 
         const dMem = pSum ? s.count - pSum.count : null;
@@ -1032,17 +1087,31 @@
         tbodyHist.appendChild(tr);
       });
 
-      const anfaengerMembers = currMembers.filter(m => isAnfaengerMember(m));
-      const honorMembers = currMembers.filter(m => isHonorMember(m));
+      const anfaengerMembers = currMembers.filter(m => isAnfaengerMember(m, currentYm));
+      const honorMembers = currMembers.filter(m => isHonorMember(m, currentYm));
 
       document.getElementById('cntNew').textContent = diff.newMembers.length;
       document.getElementById('cntLeft').textContent = diff.leftMembers.length;
       document.getElementById('cntChanged').textContent = diff.changedMembers.length;
       document.getElementById('cntAnfaenger').textContent = anfaengerMembers.length;
       document.getElementById('cntHonor').textContent = honorMembers.length;
-      renderDetailTable(diff, anfaengerMembers, honorMembers);
+      renderDetailTable(currentYm, diff, anfaengerMembers, honorMembers);
 
-      // Dashboard KPIs
+      // Dashboard KPIs inkl. Zuwachs in % (Grün/Rot)
+      const growthPctEl = document.getElementById('dkpiGrowthPct');
+      const growthAbsEl = document.getElementById('dkpiGrowthAbs');
+      if (prevSum && prevSum.monthly > 0) {
+        const dRev = currSum.monthly - prevSum.monthly;
+        const pct = (dRev / prevSum.monthly) * 100;
+        const sign = pct > 0 ? '+' : '';
+        const cls = pct > 0 ? 'pos' : pct < 0 ? 'neg' : '';
+        growthPctEl.innerHTML = `<span class="${cls}">${sign}${pct.toFixed(1)}%</span>`;
+        growthAbsEl.innerHTML = `<span class="${cls}">${sign}${formatEur(dRev)}</span> ggü. ${formatMonth(prevYm)}`;
+      } else {
+        growthPctEl.textContent = '—';
+        growthAbsEl.textContent = 'Vergleich ab 2. Monat';
+      }
+
       document.getElementById('dkpiAvgFee').textContent = formatEur(avgFee);
       document.getElementById('dkpiPayingCount').textContent = `${currSum.paying} zahlende Mitglieder`;
 
@@ -1055,34 +1124,66 @@
       }
 
       document.getElementById('dkpiAnfaenger').textContent = formatEur(currSum.anfaenger);
-      document.getElementById('dkpiAnfaengerCnt').textContent = `${currSum.anfaengerCnt} Teilnehmer`;
-      document.getElementById('dkpiOneTime').textContent = formatEur(currSum.oneTime);
-      document.getElementById('dkpiOneTimeCnt').textContent = `${currSum.oneTimeCnt} Einträge`;
+      document.getElementById('dkpiOneTimeInfo').textContent = `Aufnahmegebühr: ${formatEur(currSum.oneTime)} (${currSum.oneTimeCnt} Einträge)`;
 
       renderCharts(sortedMonths, currSum);
       populateGroupFilter(currSum.groups);
-      renderMembersTable(currMembers);
+      renderMembersTable(currMembers, currentYm);
     }
 
-    function renderDetailTable(diff, anfaengerMembers, honorMembers) {
+    function renderDetailTable(ym, diff, anfaengerMembers, honorMembers) {
       const tbody = document.querySelector('#detailTable tbody');
+      const hintEl = document.getElementById('detailHint');
+      const actionCol = document.getElementById('detailActionCol');
       tbody.innerHTML = '';
 
+      const manualList = getMonthOverrides(ym).forceAnfaenger;
       let list = [];
+      let showActions = false;
+
       if (activeTab === 'new') {
+        hintEl.textContent = '';
+        actionCol.style.display = 'none';
         list = diff.newMembers.map(m => ({ ...m, badge: '<span class="badge badge-new">Neu</span>', amount: m.monthly }));
       } else if (activeTab === 'left') {
+        hintEl.textContent = '';
+        actionCol.style.display = 'none';
         list = diff.leftMembers.map(m => ({ ...m, badge: '<span class="badge badge-left">Abgang</span>', amount: m.monthly }));
       } else if (activeTab === 'changed') {
+        hintEl.textContent = '';
+        actionCol.style.display = 'none';
         list = diff.changedMembers.map(m => ({ ...m, badge: `<span class="badge badge-chg">${formatEur(m.oldMonthly)} → ${formatEur(m.monthly)}</span>`, amount: m.monthly }));
       } else if (activeTab === 'anfaenger') {
-        list = anfaengerMembers.map(m => ({ ...m, badge: '<span class="badge badge-info">Anfängerkurs</span>', amount: m.anfaenger || m.monthly }));
+        actionCol.style.display = '';
+        showActions = true;
+        hintEl.innerHTML = manualList.length
+          ? `<span>Manuell als Anfängerkurs markiert: <strong>${manualList.length}</strong></span> <button class="mini-btn" onclick="resetAnfaengerOverrides('${ym}')">Manuelle Zuordnungen zurücksetzen</button>`
+          : '<span>Alle Personen mit Anfängerkurs-Eintrag oder manueller Zuordnung.</span>';
+        list = anfaengerMembers.map(m => ({
+          ...m,
+          badge: isManualAnfaenger(ym, m.id)
+            ? '<span class="badge badge-info">Anfängerkurs (manuell)</span>'
+            : '<span class="badge badge-info">Anfängerkurs</span>',
+          amount: m.anfaenger || m.monthly,
+          actionHtml: isManualAnfaenger(ym, m.id)
+            ? `<button class="mini-btn" onclick="toggleAnfaengerOverride('${ym}', '${m.id.replace(/'/g, "\\'")}')">Zurück zu Ehren</button>`
+            : '—'
+        }));
       } else {
-        list = honorMembers.map(m => ({ ...m, badge: '<span class="badge badge-honor">Ehrenmitglied / Trainer</span>', amount: 0 }));
+        actionCol.style.display = '';
+        showActions = true;
+        hintEl.innerHTML = '<span>Klicke bei einem Eintrag auf <strong>→ Anfängerkurs</strong>, um ihn aus Ehrenmitglieder/Trainer herauszunehmen.</span>';
+        list = honorMembers.map(m => ({
+          ...m,
+          badge: '<span class="badge badge-honor">Ehrenmitglied / Trainer</span>',
+          amount: 0,
+          actionHtml: `<button class="mini-btn" onclick="toggleAnfaengerOverride('${ym}', '${m.id.replace(/'/g, "\\'")}')">→ Anfängerkurs</button>`
+        }));
       }
 
+      const colSpan = showActions ? 6 : 5;
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Keine Einträge in dieser Kategorie.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center;color:var(--muted);padding:20px;">Keine Einträge in dieser Kategorie.</td></tr>`;
         return;
       }
 
@@ -1094,6 +1195,7 @@
           <td>${m.badge}</td>
           <td class="num">${m.amount > 0 ? formatEur(m.amount) : '—'}</td>
           <td style="color:var(--muted);font-size:0.82rem;">${m.notiz && m.notiz !== '-' ? m.notiz : ''}</td>
+          ${showActions ? `<td class="num">${m.actionHtml || '—'}</td>` : ''}
         `;
         tbody.appendChild(tr);
       }
@@ -1112,19 +1214,21 @@
       sel.value = currentVal;
     }
 
-    function renderMembersTable(members) {
+    function renderMembersTable(members, ym = null) {
+      const activeYm = ym || viewMonthSelect.value;
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       const gFilter = document.getElementById('groupFilter').value;
       const fFilter = document.getElementById('feeFilter').value;
 
       const filtered = members.filter(m => {
-        if (gFilter && m.ebene1 !== gFilter) return false;
+        const grp = normalizeGroup(m.ebene1);
+        if (gFilter && grp !== gFilter) return false;
         if (fFilter === 'recurring' && !(m.monthly > 0)) return false;
-        if (fFilter === 'anfaenger' && !isAnfaengerMember(m)) return false;
-        if (fFilter === 'honor' && !isHonorMember(m)) return false;
+        if (fFilter === 'anfaenger' && !isAnfaengerMember(m, activeYm)) return false;
+        if (fFilter === 'honor' && !isHonorMember(m, activeYm)) return false;
         if (fFilter === 'onetime' && !(m.oneTime > 0)) return false;
         if (q) {
-          const hay = `${m.name} ${m.ebene1} ${m.geburtstag} ${m.rawBeitrag} ${m.notiz}`.toLowerCase();
+          const hay = `${m.name} ${grp} ${m.geburtstag} ${m.rawBeitrag} ${m.notiz}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1140,14 +1244,16 @@
       }
 
       for (const m of filtered) {
+        const grp = normalizeGroup(m.ebene1);
+        const isAnf = isAnfaengerMember(m, activeYm);
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td><strong>${m.name}</strong></td>
           <td class="num">${m.alter !== null ? m.alter : '—'}</td>
           <td style="white-space:nowrap;">${m.geburtstag || '—'}</td>
-          <td>${m.ebene1}</td>
+          <td>${grp}</td>
           <td class="num">${m.monthly > 0 ? formatEur(m.monthly) : '<span style="color:var(--muted)">—</span>'}</td>
-          <td class="num">${isAnfaengerMember(m) ? `<span class="badge badge-info">${m.anfaenger > 0 ? formatEur(m.anfaenger) : 'Ja'}</span>` : '—'}</td>
+          <td class="num">${isAnf ? `<span class="badge badge-info">${m.anfaenger > 0 ? formatEur(m.anfaenger) : 'Ja'}</span>` : '—'}</td>
           <td class="num">${m.oneTime > 0 ? `<span class="badge badge-chg">${formatEur(m.oneTime)}</span>` : '—'}</td>
           <td style="font-size:0.8rem;color:var(--muted);">${m.rawBeitrag || '—'}</td>
           <td style="font-size:0.8rem;color:var(--muted);">${m.notiz && m.notiz !== '-' ? m.notiz : ''}</td>
@@ -1158,7 +1264,7 @@
 
     function renderCharts(sortedMonths, currSum) {
       const labels = sortedMonths.map(formatMonth);
-      const revData = sortedMonths.map(ym => summarizeMonth(store.months[ym].members).monthly);
+      const revData = sortedMonths.map(ym => summarizeMonth(store.months[ym].members, ym).monthly);
 
       if (trendChartInstance) trendChartInstance.destroy();
       trendChartInstance = new Chart(document.getElementById('trendChart'), {
@@ -1236,6 +1342,7 @@
     window.deleteMonth = function(ym) {
       if (!confirm(`Monat ${formatMonth(ym)} wirklich löschen?`)) return;
       delete store.months[ym];
+      if (store.overrides) delete store.overrides[ym];
       saveStore();
       render();
       setStatus(`Monat ${formatMonth(ym)} gelöscht.`, '');
@@ -1254,7 +1361,7 @@
 
     ['searchInput', 'groupFilter', 'feeFilter'].forEach(id => {
       const el = document.getElementById(id);
-      const handler = () => { const ym = viewMonthSelect.value; if (store.months[ym]) renderMembersTable(store.months[ym].members); };
+      const handler = () => { const ym = viewMonthSelect.value; if (store.months[ym]) renderMembersTable(store.months[ym].members, ym); };
       el.addEventListener('input', handler);
       el.addEventListener('change', handler);
     });
@@ -1277,7 +1384,7 @@
         try {
           const parsed = JSON.parse(evt.target.result);
           if (!parsed || typeof parsed.months !== 'object') throw new Error('Ungültiges Backup-Format.');
-          store = parsed;
+          store = { months: parsed.months, overrides: parsed.overrides || {} };
           saveStore();
           render();
           setStatus('Backup erfolgreich geladen.', 'ok');
@@ -1292,7 +1399,7 @@
 
     document.getElementById('resetBtn').addEventListener('click', () => {
       if (!confirm('Alle gespeicherten Monate unwiderruflich löschen?')) return;
-      store = { months: {} };
+      store = { months: {}, overrides: {} };
       saveStore();
       render();
       setStatus('Alle Daten wurden gelöscht.', '');
@@ -1364,7 +1471,7 @@
         const decoded = new TextDecoder().decode(bytes);
         const parsed = JSON.parse(decoded);
         if (!parsed || typeof parsed.months !== 'object') throw new Error('Ungültiges JSON-Format im Repo.');
-        store = parsed;
+        store = { months: parsed.months, overrides: parsed.overrides || {} };
         saveStore();
         render();
         setGhStatus(`Erfolgreich geladen (${Object.keys(store.months).length} Monate).`, 'var(--green)');
