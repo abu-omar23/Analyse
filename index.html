@@ -19,6 +19,7 @@
       --green: #22c55e;
       --red: #ef4444;
       --amber: #f59e0b;
+      --purple: #a855f7;
       --border: #334155;
       --radius: 12px;
     }
@@ -33,7 +34,7 @@
     }
 
     .container {
-      max-width: 1280px;
+      max-width: 1360px;
       margin: 0 auto;
     }
 
@@ -43,26 +44,15 @@
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
       padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
     }
 
-    header h1 {
-      font-size: 1.5rem;
-      font-weight: 700;
-    }
+    header h1 { font-size: 1.5rem; font-weight: 700; }
+    header p { color: var(--muted); font-size: 0.9rem; }
 
-    header p {
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
     button, .btn-label {
       background: var(--card-2);
@@ -90,39 +80,55 @@
       font-weight: 600;
     }
 
-    button.primary:hover, .btn-label.primary:hover {
-      background: #7dd3fc;
-    }
+    button.primary:hover, .btn-label.primary:hover { background: #7dd3fc; }
 
-    button.danger {
-      color: #fca5a5;
-      border-color: #7f1d1d;
-    }
-
-    button.danger:hover {
-      background: #450a0a;
-    }
+    button.danger { color: #fca5a5; border-color: #7f1d1d; }
+    button.danger:hover { background: #450a0a; }
 
     input[type="file"] { display: none; }
+
+    /* Navigation (Seiten / Unterseiten) */
+    .main-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .nav-btn {
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
 
     .upload-bar {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px 20px;
-      margin-bottom: 24px;
+      padding: 14px 18px;
+      margin-bottom: 22px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
-    .upload-bar label {
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
+    .upload-bar label { font-size: 0.88rem; color: var(--muted); }
 
-    .upload-bar input[type="month"], .upload-bar select {
+    .upload-bar input[type="month"],
+    .upload-bar select,
+    .filter-input,
+    .filter-select {
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
@@ -142,9 +148,9 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .card {
@@ -152,26 +158,21 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px 20px;
+      margin-bottom: 20px;
     }
 
+    .kpi-grid .card { margin-bottom: 0; }
+
     .kpi-label {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
       margin-bottom: 6px;
     }
 
-    .kpi-value {
-      font-size: 1.7rem;
-      font-weight: 700;
-    }
-
-    .kpi-sub {
-      font-size: 0.85rem;
-      margin-top: 6px;
-      color: var(--muted);
-    }
+    .kpi-value { font-size: 1.65rem; font-weight: 700; }
+    .kpi-sub { font-size: 0.84rem; margin-top: 6px; color: var(--muted); }
 
     .pos { color: var(--green); }
     .neg { color: var(--red); }
@@ -181,38 +182,36 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
-    h2 {
-      font-size: 1.1rem;
-      margin-bottom: 14px;
-      font-weight: 600;
-    }
+    .grid-2 .card { margin-bottom: 0; }
+
+    h2 { font-size: 1.1rem; margin-bottom: 14px; font-weight: 600; }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     th, td {
-      padding: 10px 12px;
+      padding: 10px 10px;
       text-align: left;
       border-bottom: 1px solid var(--border);
+      vertical-align: top;
     }
 
     th {
       color: var(--muted);
       font-weight: 600;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       text-transform: uppercase;
+      white-space: nowrap;
     }
 
     tr:last-child td { border-bottom: none; }
-
-    .num { text-align: right; font-variant-numeric: tabular-nums; }
-
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
 
     .tabs {
@@ -222,18 +221,23 @@
       flex-wrap: wrap;
     }
 
-    .tab-btn {
-      padding: 6px 12px;
-      font-size: 0.85rem;
-      border-radius: 6px;
-    }
-
+    .tab-btn { padding: 6px 12px; font-size: 0.85rem; border-radius: 6px; }
     .tab-btn.active {
       background: var(--accent);
       color: #0f172a;
       border-color: var(--accent);
       font-weight: 600;
     }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .filter-input { flex: 1; min-width: 220px; }
 
     .empty-state {
       text-align: center;
@@ -247,11 +251,16 @@
       border-radius: 999px;
       font-size: 0.75rem;
       font-weight: 600;
+      white-space: nowrap;
     }
 
     .badge-new { background: rgba(34,197,94,0.18); color: var(--green); }
     .badge-left { background: rgba(239,68,68,0.18); color: var(--red); }
     .badge-chg { background: rgba(245,158,11,0.18); color: var(--amber); }
+    .badge-info { background: rgba(56,189,248,0.18); color: var(--accent); }
+
+    .page { display: none; }
+    .page.active { display: block; }
 
     canvas { max-height: 280px; }
   </style>
@@ -261,11 +270,11 @@
     <header>
       <div>
         <h1>Mitglieder-Analyse</h1>
-        <p>Monatlicher Excel-Export · 100 % lokal im Browser (DSGVO-sicher)</p>
+        <p>Nur wiederkehrende Monatsbeiträge · Anfängerkurs &amp; Aufnahmegebühr ausgeschlossen · 100 % lokal im Browser</p>
       </div>
       <div class="actions">
-        <button id="exportBtn" title="Alle gespeicherten Monate als JSON sichern">Backup exportieren</button>
-        <label class="btn-label" title="Gesichertes JSON-Backup laden">
+        <button id="exportBtn">Backup exportieren</button>
+        <label class="btn-label">
           Backup importieren
           <input type="file" id="importInput" accept=".json" />
         </label>
@@ -280,17 +289,24 @@
         Excel-Export hochladen (.xlsx / .csv)
         <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" />
       </label>
-      <label for="viewMonthSelect" style="margin-left:8px;">Ansicht:</label>
+      <label for="viewMonthSelect" style="margin-left:8px;">Ansichts-Monat:</label>
       <select id="viewMonthSelect"></select>
-      <span id="statusMsg">Bereit für den ersten Excel-Export.</span>
+      <span id="statusMsg">Bereit für den Excel-Export.</span>
     </section>
+
+    <nav class="main-nav" id="mainNav" style="display:none;">
+      <button class="nav-btn active" data-page="overview">Übersicht &amp; Monatsvergleich</button>
+      <button class="nav-btn" data-page="dashboard">Dashboard (KPIs &amp; Diagramme)</button>
+      <button class="nav-btn" data-page="members">Alle Mitglieder (Details)</button>
+    </nav>
 
     <div id="emptyState" class="card empty-state">
       <h2>Noch keine Daten vorhanden</h2>
       <p style="margin-top:8px;">Wähle oben den Monat aus und lade deine <strong>Aktuelle Mitglieder.xlsx</strong> hoch.</p>
     </div>
 
-    <div id="dashboard" style="display:none;">
+    <!-- SEITE 1: ÜBERSICHT & MONATSVERGLEICH -->
+    <div id="page-overview" class="page">
       <section class="kpi-grid">
         <div class="card">
           <div class="kpi-label">Mitglieder gesamt</div>
@@ -298,7 +314,7 @@
           <div class="kpi-sub" id="kpiMembersDelta">—</div>
         </div>
         <div class="card">
-          <div class="kpi-label">Monatliche Gesamteinnahmen</div>
+          <div class="kpi-label">Monatl. Gesamteinnahmen</div>
           <div class="kpi-value" id="kpiRevenue">0 €</div>
           <div class="kpi-sub" id="kpiRevenueDelta">—</div>
         </div>
@@ -308,25 +324,14 @@
           <div class="kpi-sub" id="kpiChurnSub">Im Vergleich zum Vormonat</div>
         </div>
         <div class="card">
-          <div class="kpi-label">Ohne Beitragseintrag</div>
+          <div class="kpi-label">Ohne Monatsbeitrag</div>
           <div class="kpi-value" id="kpiNoFee">0</div>
-          <div class="kpi-sub" id="kpiOneTime">Einmalgebühren: 0 €</div>
+          <div class="kpi-sub" id="kpiExcluded">Ausgeschlossen (Info): 0 €</div>
         </div>
       </section>
 
-      <section class="grid-2">
-        <div class="card">
-          <h2>Entwicklung Mitglieder &amp; Einnahmen</h2>
-          <canvas id="trendChart"></canvas>
-        </div>
-        <div class="card">
-          <h2>Verteilung nach Gruppe (Ebene 1)</h2>
-          <canvas id="groupChart"></canvas>
-        </div>
-      </section>
-
-      <section class="card" style="margin-bottom:24px;">
-        <h2>Monatsvergleich (Delta zum Vormonat)</h2>
+      <div class="card">
+        <h2>Monatsvergleich (Delta zum Vormonat – ohne Anfängerkurs &amp; Aufnahmegebühr)</h2>
         <div class="table-wrap">
           <table id="historyTable">
             <thead>
@@ -336,7 +341,7 @@
                 <th class="num">Diff. Mitgl.</th>
                 <th class="num">Zugänge</th>
                 <th class="num">Abgänge</th>
-                <th class="num">Einnahmen (€)</th>
+                <th class="num">Wiederk. Einnahmen</th>
                 <th class="num">Diff. (€)</th>
                 <th class="num">Diff. (%)</th>
                 <th class="num">Aktion</th>
@@ -345,15 +350,15 @@
             <tbody></tbody>
           </table>
         </div>
-      </section>
+      </div>
 
-      <section class="card">
+      <div class="card">
         <h2>Änderungsdetails zum Vormonat</h2>
         <div class="tabs">
           <button class="tab-btn active" data-tab="new">Neuzugänge (<span id="cntNew">0</span>)</button>
           <button class="tab-btn" data-tab="left">Abgänge / Kündigungen (<span id="cntLeft">0</span>)</button>
           <button class="tab-btn" data-tab="changed">Beitragsänderungen (<span id="cntChanged">0</span>)</button>
-          <button class="tab-btn" data-tab="nofee">Ohne Beitrag (<span id="cntNoFee">0</span>)</button>
+          <button class="tab-btn" data-tab="nofee">Ohne Monatsbeitrag (<span id="cntNoFee">0</span>)</button>
         </div>
         <div class="table-wrap">
           <table id="detailTable">
@@ -362,29 +367,118 @@
                 <th>Name</th>
                 <th>Gruppe</th>
                 <th>Status / Detail</th>
-                <th class="num">Beitrag (€)</th>
+                <th class="num">Monatsbeitrag</th>
                 <th>Notiz</th>
               </tr>
             </thead>
             <tbody></tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <!-- SEITE 2: DASHBOARD (KPIs & DIAGRAMME) -->
+    <div id="page-dashboard" class="page">
+      <section class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Ø Monatsbeitrag (zahlend)</div>
+          <div class="kpi-value" id="dkpiAvgFee">0 €</div>
+          <div class="kpi-sub" id="dkpiPayingCount">0 zahlende Mitglieder</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Durchschnittsalter</div>
+          <div class="kpi-value" id="dkpiAvgAge">0 J.</div>
+          <div class="kpi-sub" id="dkpiAgeRange">—</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Anfängerkurs (Info, nicht gezählt)</div>
+          <div class="kpi-value" id="dkpiAnfaenger">0 €</div>
+          <div class="kpi-sub" id="dkpiAnfaengerCnt">0 Einträge</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Einmalige Aufnahmegebühr (Info)</div>
+          <div class="kpi-value" id="dkpiOneTime">0 €</div>
+          <div class="kpi-sub" id="dkpiOneTimeCnt">0 Einträge</div>
+        </div>
       </section>
+
+      <section class="grid-2">
+        <div class="card">
+          <h2>Entwicklung Mitglieder &amp; Einnahmen</h2>
+          <canvas id="trendChart"></canvas>
+        </div>
+        <div class="card">
+          <h2>Mitglieder nach Gruppe (Ebene 1)</h2>
+          <canvas id="groupChart"></canvas>
+        </div>
+      </section>
+
+      <section class="grid-2">
+        <div class="card">
+          <h2>Monatliche Einnahmen nach Gruppe (€)</h2>
+          <canvas id="groupRevChart"></canvas>
+        </div>
+        <div class="card">
+          <h2>Altersverteilung</h2>
+          <canvas id="ageChart"></canvas>
+        </div>
+      </section>
+    </div>
+
+    <!-- SEITE 3: ALLE MITGLIEDER (DETAILS) -->
+    <div id="page-members" class="page">
+      <div class="card">
+        <h2>Alle Mitglieder – Vollständige Einzelansicht (<span id="filteredCount">0</span>)</h2>
+        <div class="filter-bar">
+          <input type="text" id="searchInput" class="filter-input" placeholder="Suche nach Name, Notiz, Beitragstext, Geburtstag..." />
+          <select id="groupFilter" class="filter-select">
+            <option value="">Alle Gruppen</option>
+          </select>
+          <select id="feeFilter" class="filter-select">
+            <option value="">Alle Beitragsarten</option>
+            <option value="recurring">Mit Monatsbeitrag</option>
+            <option value="none">Ohne Monatsbeitrag</option>
+            <option value="anfaenger">Nur mit Anfängerkurs</option>
+            <option value="onetime">Mit Aufnahmegebühr</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table id="membersTable">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th class="num">Alter</th>
+                <th>Geburtstag</th>
+                <th>Gruppe (Ebene 1)</th>
+                <th class="num">Monatsbeitrag</th>
+                <th class="num">Anfängerkurs (Info)</th>
+                <th class="num">Aufnahme (Info)</th>
+                <th>Original-Beitragstext</th>
+                <th>Notiz</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'tf_kehl_mitglieder_analyse_v1';
+    const STORAGE_KEY = 'tf_kehl_mitglieder_analyse_v2';
     let store = loadStore();
+    let activePage = 'overview';
     let activeTab = 'new';
+
     let trendChartInstance = null;
     let groupChartInstance = null;
+    let groupRevChartInstance = null;
+    let ageChartInstance = null;
 
     const monthInput = document.getElementById('monthInput');
     const viewMonthSelect = document.getElementById('viewMonthSelect');
     const statusMsg = document.getElementById('statusMsg');
 
-    // Aktuellen Monat vorbelegen
     const now = new Date();
     monthInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
@@ -424,12 +518,20 @@
       return String(s ?? '').trim().replace(/\s+/g, ' ');
     }
 
+    function normalizeDate(val) {
+      if (!val) return '';
+      if (val instanceof Date && !isNaN(val)) {
+        return val.toISOString().slice(0, 10);
+      }
+      return normalizeStr(val);
+    }
+
+    // Trennt wiederkehrende Monatsbeiträge strikt von Anfängerkurs & Aufnahmegebühr
     function parseFeeCell(val) {
       if (val === null || val === undefined || String(val).trim() === '') {
-        return { monthly: 0, anfaenger: 0, oneTime: 0, recurring: 0 };
+        return { monthly: 0, anfaenger: 0, oneTime: 0 };
       }
       const s = String(val);
-      // Trennt an ", " (Komma + Leerzeichen), damit Dezimalkommas (54,00) erhalten bleiben
       const parts = s.split(/,\s+/);
       let monthly = 0;
       let anfaenger = 0;
@@ -448,20 +550,7 @@
           monthly += amount;
         }
       }
-      return {
-        monthly,
-        anfaenger,
-        oneTime,
-        recurring: monthly + anfaenger
-      };
-    }
-
-    function normalizeDate(val) {
-      if (!val) return '';
-      if (val instanceof Date && !isNaN(val)) {
-        return val.toISOString().slice(0, 10);
-      }
-      return normalizeStr(val);
+      return { monthly, anfaenger, oneTime };
     }
 
     function parseExcelRows(rows) {
@@ -469,7 +558,6 @@
       const seenKeys = {};
 
       for (const row of rows) {
-        // Flexible Spaltenerkennung (Groß-/Kleinschreibung & Leerzeichen egal)
         const getCol = (candidates) => {
           for (const key of Object.keys(row)) {
             const kLow = key.trim().toLowerCase();
@@ -482,13 +570,14 @@
         const nachname = normalizeStr(getCol(['nachname', 'name', 'last name', 'lastname']));
         if (!vorname && !nachname) continue;
 
+        const alterRaw = normalizeStr(getCol(['alter', 'age']));
+        const alter = alterRaw !== '' && !isNaN(Number(alterRaw)) ? Number(alterRaw) : null;
         const geburtstag = normalizeDate(getCol(['geburtstag', 'geburtsdatum', 'dob']));
         const ebene1 = normalizeStr(getCol(['ebene 1', 'gruppe', 'abteilung'])) || '-';
         const notiz = normalizeStr(getCol(['notiz', 'notizen', 'bemerkung']));
         const rawBeitrag = normalizeStr(getCol(['mitgliedsbeitrag', 'beitrag', 'fee']));
         const fees = parseFeeCell(rawBeitrag);
 
-        // Eindeutiger Schlüssel (inkl. Laufnummer bei echten Dubletten)
         const baseKey = `${vorname.toLowerCase()}|${nachname.toLowerCase()}|${geburtstag.toLowerCase()}`;
         seenKeys[baseKey] = (seenKeys[baseKey] || 0) + 1;
         const id = seenKeys[baseKey] > 1 ? `${baseKey}#${seenKeys[baseKey]}` : baseKey;
@@ -496,21 +585,20 @@
         members.push({
           id,
           name: `${vorname} ${nachname}`.trim(),
+          alter,
           geburtstag,
           ebene1,
           notiz,
           rawBeitrag,
-          monthly: fees.monthly,
-          anfaenger: fees.anfaenger,
-          oneTime: fees.oneTime,
-          recurring: fees.recurring
+          monthly: fees.monthly,       // Nur wiederkehrender Monatsbeitrag
+          anfaenger: fees.anfaenger,   // Separat (nicht in Gesamteinnahmen)
+          oneTime: fees.oneTime        // Separat (nicht in Gesamteinnahmen)
         });
       }
 
       return members;
     }
 
-    // EXCEL UPLOAD (ArrayBuffer + robuster Parser)
     document.getElementById('excelInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -537,8 +625,8 @@
             ? 'Aktuelle Mitglieder'
             : workbook.SheetNames[0];
           const worksheet = workbook.Sheets[sheetName];
-
           const rows = XLSX.utils.sheet_to_json(worksheet, { defval: '', raw: false });
+
           if (!rows.length) {
             setStatus(`Blatt "${sheetName}" enthält keine lesbaren Zeilen.`, 'err');
             return;
@@ -546,7 +634,7 @@
 
           const members = parseExcelRows(rows);
           if (!members.length) {
-            setStatus(`Keine Mitglieder gefunden. Prüfe die Spaltenüberschriften (Vorname, Nachname).`, 'err');
+            setStatus('Keine Mitglieder gefunden. Prüfe die Spalten (Vorname, Nachname).', 'err');
             return;
           }
 
@@ -557,17 +645,13 @@
           };
           saveStore();
           render(ym);
-          setStatus(`Erfolgreich importiert: ${members.length} Mitglieder für ${formatMonth(ym)}.`, 'ok');
+          setStatus(`Importiert: ${members.length} Mitglieder für ${formatMonth(ym)}.`, 'ok');
         } catch (err) {
           console.error(err);
           setStatus(`Fehler beim Lesen der Datei: ${err.message}`, 'err');
         } finally {
           e.target.value = '';
         }
-      };
-      reader.onerror = () => {
-        setStatus('Datei konnte nicht gelesen werden.', 'err');
-        e.target.value = '';
       };
       reader.readAsArrayBuffer(file);
     });
@@ -586,53 +670,95 @@
           newMembers.push(m);
         } else {
           const oldM = prevMap.get(m.id);
-          if (Math.abs((oldM.recurring || 0) - (m.recurring || 0)) > 0.001) {
-            changedMembers.push({ ...m, oldRecurring: oldM.recurring || 0 });
+          if (Math.abs((oldM.monthly || 0) - (m.monthly || 0)) > 0.001) {
+            changedMembers.push({ ...m, oldMonthly: oldM.monthly || 0 });
           }
         }
       }
 
       const leftMembers = [];
       for (const m of prevMembers) {
-        if (!currMap.has(m.id)) {
-          leftMembers.push(m);
-        }
+        if (!currMap.has(m.id)) leftMembers.push(m);
       }
 
       return { newMembers, leftMembers, changedMembers };
     }
 
     function summarizeMonth(members) {
-      let recurring = 0;
+      let monthly = 0;
+      let anfaenger = 0;
+      let anfaengerCnt = 0;
       let oneTime = 0;
+      let oneTimeCnt = 0;
       let noFee = 0;
+      let paying = 0;
       const groups = {};
+      const groupRev = {};
+      const ages = [];
 
       for (const m of members) {
-        recurring += m.recurring || 0;
-        oneTime += m.oneTime || 0;
-        if (!m.recurring || m.recurring === 0) noFee++;
+        const fee = m.monthly || 0;
+        monthly += fee;
+        if (fee > 0) paying++;
+        else noFee++;
+
+        if ((m.anfaenger || 0) > 0) {
+          anfaenger += m.anfaenger;
+          anfaengerCnt++;
+        }
+        if ((m.oneTime || 0) > 0) {
+          oneTime += m.oneTime;
+          oneTimeCnt++;
+        }
+
         const g = m.ebene1 || '-';
         groups[g] = (groups[g] || 0) + 1;
+        groupRev[g] = (groupRev[g] || 0) + fee;
+
+        if (m.alter !== null && !isNaN(m.alter)) ages.push(m.alter);
       }
 
-      return { count: members.length, recurring, oneTime, noFee, groups };
+      return {
+        count: members.length,
+        monthly,
+        anfaenger,
+        anfaengerCnt,
+        oneTime,
+        oneTimeCnt,
+        noFee,
+        paying,
+        groups,
+        groupRev,
+        ages
+      };
+    }
+
+    function switchPage(pageId) {
+      activePage = pageId;
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.page === pageId);
+      });
+      document.querySelectorAll('.page').forEach(p => {
+        p.classList.toggle('active', p.id === `page-${pageId}`);
+      });
     }
 
     function render(selectedYm = null) {
       const sortedMonths = Object.keys(store.months).sort();
       const emptyEl = document.getElementById('emptyState');
-      const dashEl = document.getElementById('dashboard');
+      const navEl = document.getElementById('mainNav');
 
       viewMonthSelect.innerHTML = '';
       if (!sortedMonths.length) {
         emptyEl.style.display = 'block';
-        dashEl.style.display = 'none';
+        navEl.style.display = 'none';
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
         return;
       }
 
       emptyEl.style.display = 'none';
-      dashEl.style.display = 'block';
+      navEl.style.display = 'flex';
+      switchPage(activePage);
 
       for (const ym of sortedMonths) {
         const opt = document.createElement('option');
@@ -655,7 +781,7 @@
       const prevSum = prevMembers ? summarizeMonth(prevMembers) : null;
       const diff = computeDiff(currMembers, prevMembers);
 
-      // KPIs
+      // SEITE 1: KPIs
       document.getElementById('kpiMembers').textContent = currSum.count;
       const memDeltaEl = document.getElementById('kpiMembersDelta');
       if (prevSum) {
@@ -666,15 +792,15 @@
         memDeltaEl.textContent = 'Basis-Monat';
       }
 
-      document.getElementById('kpiRevenue').textContent = formatEur(currSum.recurring);
+      document.getElementById('kpiRevenue').textContent = formatEur(currSum.monthly);
       const revDeltaEl = document.getElementById('kpiRevenueDelta');
       if (prevSum) {
-        const d = currSum.recurring - prevSum.recurring;
-        const pct = prevSum.recurring > 0 ? (d / prevSum.recurring) * 100 : 0;
+        const d = currSum.monthly - prevSum.monthly;
+        const pct = prevSum.monthly > 0 ? (d / prevSum.monthly) * 100 : 0;
         const sign = d > 0 ? '+' : '';
         revDeltaEl.innerHTML = `<span class="${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}">${sign}${formatEur(d)} (${sign}${pct.toFixed(1)}%)</span> ggü. ${formatMonth(prevYm)}`;
       } else {
-        revDeltaEl.textContent = 'Monatsbeitrag + Anfängerkurs';
+        revDeltaEl.textContent = 'Nur wiederkehrende Monatsbeiträge';
       }
 
       document.getElementById('kpiChurn').textContent = `${diff.newMembers.length} / ${diff.leftMembers.length}`;
@@ -683,7 +809,8 @@
         : 'Vergleich ab 2. Monat';
 
       document.getElementById('kpiNoFee').textContent = currSum.noFee;
-      document.getElementById('kpiOneTime').textContent = `Einmalgebühren: ${formatEur(currSum.oneTime)}`;
+      document.getElementById('kpiExcluded').textContent =
+        `Info (nicht gezählt): ${formatEur(currSum.anfaenger + currSum.oneTime)}`;
 
       // Monatsvergleichstabelle
       const tbodyHist = document.querySelector('#historyTable tbody');
@@ -696,8 +823,8 @@
         const dInfo = computeDiff(mList, pList);
 
         const dMem = pSum ? s.count - pSum.count : null;
-        const dRev = pSum ? s.recurring - pSum.recurring : null;
-        const dPct = pSum && pSum.recurring > 0 ? (dRev / pSum.recurring) * 100 : null;
+        const dRev = pSum ? s.monthly - pSum.monthly : null;
+        const dPct = pSum && pSum.monthly > 0 ? (dRev / pSum.monthly) * 100 : null;
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -706,7 +833,7 @@
           <td class="num ${dMem > 0 ? 'pos' : dMem < 0 ? 'neg' : ''}">${dMem === null ? '—' : (dMem > 0 ? '+' : '') + dMem}</td>
           <td class="num">${pList ? dInfo.newMembers.length : '—'}</td>
           <td class="num">${pList ? dInfo.leftMembers.length : '—'}</td>
-          <td class="num">${formatEur(s.recurring)}</td>
+          <td class="num">${formatEur(s.monthly)}</td>
           <td class="num ${dRev > 0 ? 'pos' : dRev < 0 ? 'neg' : ''}">${dRev === null ? '—' : (dRev > 0 ? '+' : '') + formatEur(dRev)}</td>
           <td class="num ${dPct > 0 ? 'pos' : dPct < 0 ? 'neg' : ''}">${dPct === null ? '—' : (dPct > 0 ? '+' : '') + dPct.toFixed(1) + '%'}</td>
           <td class="num"><button class="danger" style="padding:4px 8px;font-size:0.75rem;" onclick="deleteMonth('${ym}')">Löschen</button></td>
@@ -714,15 +841,39 @@
         tbodyHist.appendChild(tr);
       });
 
-      // Detail-Tabs
-      const noFeeMembers = currMembers.filter(m => !m.recurring || m.recurring === 0);
+      const noFeeMembers = currMembers.filter(m => !m.monthly || m.monthly === 0);
       document.getElementById('cntNew').textContent = diff.newMembers.length;
       document.getElementById('cntLeft').textContent = diff.leftMembers.length;
       document.getElementById('cntChanged').textContent = diff.changedMembers.length;
       document.getElementById('cntNoFee').textContent = noFeeMembers.length;
-
       renderDetailTable(diff, noFeeMembers);
+
+      // SEITE 2: DASHBOARD KPIs & Diagramme
+      const avgFee = currSum.paying > 0 ? currSum.monthly / currSum.paying : 0;
+      document.getElementById('dkpiAvgFee').textContent = formatEur(avgFee);
+      document.getElementById('dkpiPayingCount').textContent = `${currSum.paying} zahlende Mitglieder`;
+
+      if (currSum.ages.length) {
+        const avgAge = currSum.ages.reduce((a, b) => a + b, 0) / currSum.ages.length;
+        const minAge = Math.min(...currSum.ages);
+        const maxAge = Math.max(...currSum.ages);
+        document.getElementById('dkpiAvgAge').textContent = `${avgAge.toFixed(1)} J.`;
+        document.getElementById('dkpiAgeRange').textContent = `Spanne: ${minAge} – ${maxAge} Jahre`;
+      } else {
+        document.getElementById('dkpiAvgAge').textContent = '—';
+        document.getElementById('dkpiAgeRange').textContent = 'Keine Altersangaben';
+      }
+
+      document.getElementById('dkpiAnfaenger').textContent = formatEur(currSum.anfaenger);
+      document.getElementById('dkpiAnfaengerCnt').textContent = `${currSum.anfaengerCnt} Einträge`;
+      document.getElementById('dkpiOneTime').textContent = formatEur(currSum.oneTime);
+      document.getElementById('dkpiOneTimeCnt').textContent = `${currSum.oneTimeCnt} Einträge`;
+
       renderCharts(sortedMonths, currSum);
+
+      // SEITE 3: ALLE MITGLIEDER
+      populateGroupFilter(currSum.groups);
+      renderMembersTable(currMembers);
     }
 
     function renderDetailTable(diff, noFeeMembers) {
@@ -737,16 +888,14 @@
       } else if (activeTab === 'changed') {
         list = diff.changedMembers.map(m => ({
           ...m,
-          badge: `<span class="badge badge-chg">${formatEur(m.oldRecurring)} → ${formatEur(m.recurring)}</span>`
+          badge: `<span class="badge badge-chg">${formatEur(m.oldMonthly)} → ${formatEur(m.monthly)}</span>`
         }));
       } else {
-        list = noFeeMembers.map(m => ({ ...m, badge: '<span class="badge badge-chg">Kein Beitrag</span>' }));
+        list = noFeeMembers.map(m => ({ ...m, badge: '<span class="badge badge-chg">Kein Monatsbeitrag</span>' }));
       }
 
       if (!list.length) {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Keine Einträge in dieser Kategorie.</td>`;
-        tbody.appendChild(tr);
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Keine Einträge in dieser Kategorie.</td></tr>`;
         return;
       }
 
@@ -756,8 +905,66 @@
           <td>${m.name}</td>
           <td>${m.ebene1}</td>
           <td>${m.badge}</td>
-          <td class="num">${formatEur(m.recurring)}</td>
+          <td class="num">${formatEur(m.monthly)}</td>
           <td style="color:var(--muted);font-size:0.82rem;">${m.notiz && m.notiz !== '-' ? m.notiz : ''}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function populateGroupFilter(groups) {
+      const sel = document.getElementById('groupFilter');
+      const currentVal = sel.value;
+      sel.innerHTML = '<option value="">Alle Gruppen</option>';
+      Object.keys(groups).sort().forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g;
+        opt.textContent = `${g} (${groups[g]})`;
+        sel.appendChild(opt);
+      });
+      sel.value = currentVal;
+    }
+
+    function renderMembersTable(members) {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const gFilter = document.getElementById('groupFilter').value;
+      const fFilter = document.getElementById('feeFilter').value;
+
+      const filtered = members.filter(m => {
+        if (gFilter && m.ebene1 !== gFilter) return false;
+        if (fFilter === 'recurring' && !(m.monthly > 0)) return false;
+        if (fFilter === 'none' && (m.monthly > 0)) return false;
+        if (fFilter === 'anfaenger' && !(m.anfaenger > 0)) return false;
+        if (fFilter === 'onetime' && !(m.oneTime > 0)) return false;
+
+        if (q) {
+          const hay = `${m.name} ${m.ebene1} ${m.geburtstag} ${m.rawBeitrag} ${m.notiz}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('filteredCount').textContent = filtered.length;
+      const tbody = document.querySelector('#membersTable tbody');
+      tbody.innerHTML = '';
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px;">Keine Mitglieder entsprechen dem Filter.</td></tr>`;
+        return;
+      }
+
+      for (const m of filtered) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${m.name}</strong></td>
+          <td class="num">${m.alter !== null ? m.alter : '—'}</td>
+          <td style="white-space:nowrap;">${m.geburtstag || '—'}</td>
+          <td>${m.ebene1}</td>
+          <td class="num">${m.monthly > 0 ? formatEur(m.monthly) : '<span style="color:var(--muted)">—</span>'}</td>
+          <td class="num">${m.anfaenger > 0 ? `<span class="badge badge-info">${formatEur(m.anfaenger)}</span>` : '—'}</td>
+          <td class="num">${m.oneTime > 0 ? `<span class="badge badge-chg">${formatEur(m.oneTime)}</span>` : '—'}</td>
+          <td style="font-size:0.8rem;color:var(--muted);">${m.rawBeitrag || '—'}</td>
+          <td style="font-size:0.8rem;color:var(--muted);">${m.notiz && m.notiz !== '-' ? m.notiz : ''}</td>
         `;
         tbody.appendChild(tr);
       }
@@ -765,7 +972,7 @@
 
     function renderCharts(sortedMonths, currSum) {
       const labels = sortedMonths.map(formatMonth);
-      const revData = sortedMonths.map(ym => summarizeMonth(store.months[ym].members).recurring);
+      const revData = sortedMonths.map(ym => summarizeMonth(store.months[ym].members).monthly);
       const memData = sortedMonths.map(ym => summarizeMonth(store.months[ym].members).count);
 
       if (trendChartInstance) trendChartInstance.destroy();
@@ -775,7 +982,7 @@
           labels,
           datasets: [
             {
-              label: 'Einnahmen (€)',
+              label: 'Monatl. Einnahmen (€)',
               data: revData,
               borderColor: '#38bdf8',
               backgroundColor: 'rgba(56,189,248,0.15)',
@@ -804,20 +1011,71 @@
       });
 
       const groupLabels = Object.keys(currSum.groups);
-      const groupValues = Object.values(currSum.groups);
       if (groupChartInstance) groupChartInstance.destroy();
       groupChartInstance = new Chart(document.getElementById('groupChart'), {
         type: 'doughnut',
         data: {
           labels: groupLabels,
           datasets: [{
-            data: groupValues,
+            data: groupLabels.map(g => currSum.groups[g]),
             backgroundColor: ['#38bdf8', '#22c55e', '#f59e0b', '#a855f7', '#ef4444', '#14b8a6']
           }]
         },
         options: {
           responsive: true,
           plugins: { legend: { position: 'bottom', labels: { color: '#f8fafc' } } }
+        }
+      });
+
+      if (groupRevChartInstance) groupRevChartInstance.destroy();
+      groupRevChartInstance = new Chart(document.getElementById('groupRevChart'), {
+        type: 'bar',
+        data: {
+          labels: groupLabels,
+          datasets: [{
+            label: 'Monatsbeiträge (€)',
+            data: groupLabels.map(g => currSum.groupRev[g] || 0),
+            backgroundColor: '#38bdf8',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }
+          }
+        }
+      });
+
+      const buckets = { '0–9': 0, '10–17': 0, '18–29': 0, '30–49': 0, '50+': 0 };
+      for (const a of currSum.ages) {
+        if (a <= 9) buckets['0–9']++;
+        else if (a <= 17) buckets['10–17']++;
+        else if (a <= 29) buckets['18–29']++;
+        else if (a <= 49) buckets['30–49']++;
+        else buckets['50+']++;
+      }
+      if (ageChartInstance) ageChartInstance.destroy();
+      ageChartInstance = new Chart(document.getElementById('ageChart'), {
+        type: 'bar',
+        data: {
+          labels: Object.keys(buckets),
+          datasets: [{
+            label: 'Mitglieder',
+            data: Object.values(buckets),
+            backgroundColor: '#22c55e',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+            y: { ticks: { color: '#94a3b8', precision: 0 }, grid: { color: '#334155' } }
+          }
         }
       });
     }
@@ -830,6 +1088,10 @@
       setStatus(`Monat ${formatMonth(ym)} gelöscht.`, '');
     };
 
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchPage(btn.dataset.page));
+    });
+
     viewMonthSelect.addEventListener('change', (e) => render(e.target.value));
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -841,7 +1103,17 @@
       });
     });
 
-    // JSON Backup Export
+    ['searchInput', 'groupFilter', 'feeFilter'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        const ym = viewMonthSelect.value;
+        if (store.months[ym]) renderMembersTable(store.months[ym].members);
+      });
+      document.getElementById(id).addEventListener('change', () => {
+        const ym = viewMonthSelect.value;
+        if (store.months[ym]) renderMembersTable(store.months[ym].members);
+      });
+    });
+
     document.getElementById('exportBtn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -852,7 +1124,6 @@
       URL.revokeObjectURL(url);
     });
 
-    // JSON Backup Import
     document.getElementById('importInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
